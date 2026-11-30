@@ -73,7 +73,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
       const items = gsap.utils.toArray<HTMLElement>('[data-nav-item]', el);
       if (!items.length) return;
 
-      if (!shouldRunIntro || location.pathname !== '/') {
+      if (!shouldRunIntro || introStatus === 'done' || location.pathname !== '/') {
         gsap.set(items, { clearProps: 'transform,opacity,visibility' });
         return;
       }
