@@ -36,7 +36,6 @@ const DhakaClock: React.FC = () => {
 
   return (
     <div className="flex items-center gap-1.5 sm:gap-2.5 text-[9.5px] sm:text-[11px] font-normal tracking-[0.06em] sm:tracking-[0.14em] uppercase tabular-nums select-none">
-      <span className="inline-block w-1.5 h-1.5 bg-current opacity-85 shrink-0" aria-hidden="true" />
       <span>DHAKA</span>
       <span className="hidden sm:inline opacity-90">{time.full}</span>
       <span className="hidden xs:inline sm:hidden opacity-90">{time.compact}</span>

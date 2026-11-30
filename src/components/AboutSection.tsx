@@ -85,7 +85,7 @@ export const AboutSection: React.FC = () => {
                 <div className="font-sans text-3xl sm:text-4xl lg:text-[42px] font-normal text-[#2E2E2E] leading-none tracking-tight mb-2 sm:mb-2.5">
                   {stat.value}
                 </div>
-                <div className="font-sans text-xs sm:text-sm text-[#2E2E2E]/60 font-light tracking-wide">
+                <div className="font-sans text-xs sm:text-sm text-[#595959] font-light tracking-wide">
                   {stat.label}
                 </div>
               </div>

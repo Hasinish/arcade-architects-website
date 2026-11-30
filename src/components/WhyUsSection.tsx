@@ -184,7 +184,7 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ onOpenInquiry: _onOp
                     <div className="flex items-center gap-4 sm:gap-6 pt-1">
                       <div
                         className={`font-mono text-sm sm:text-base font-normal transition-colors duration-300 ${
-                          isActive ? 'text-[#2E2E2E]' : 'text-[#2E2E2E]/40'
+                          isActive ? 'text-[#2E2E2E]' : 'text-[#595959]'
                         }`}
                       >
                         {adv.number}
@@ -192,7 +192,7 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ onOpenInquiry: _onOp
 
                       <h3
                         className={`font-sans text-lg sm:text-xl md:text-2xl font-normal transition-colors duration-300 ${
-                          isActive ? 'text-[#2E2E2E]' : 'text-[#2E2E2E]/40 group-hover:text-[#2E2E2E]/70'
+                          isActive ? 'text-[#2E2E2E]' : 'text-[#595959] group-hover:text-[#2E2E2E]'
                         }`}
                       >
                         {adv.title}

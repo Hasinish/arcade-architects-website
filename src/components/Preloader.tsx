@@ -341,7 +341,7 @@ export const Preloader: React.FC<PreloaderProps> = ({
           >
             0
           </span>
-          <span className="mb-1 text-[10px] font-medium tracking-[0.22em] text-[#2E2E2E]/60 uppercase md:text-[11px]">
+          <span className="mb-1 text-[10px] font-medium tracking-[0.22em] text-[#595959] uppercase md:text-[11px]">
             {label}
           </span>
         </div>

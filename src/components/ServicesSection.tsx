@@ -527,9 +527,6 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
       {/* Top Editorial Headline matching Arcade Architects Studio Disciplines */}
       <div className="w-full px-8 md:px-12 lg:px-20 mb-10 md:mb-14">
         <div className="max-w-4xl">
-          <p className="text-xs uppercase tracking-widest text-[#898989] mb-4">
-            Studio Disciplines
-          </p>
           <h2 className="font-display text-2xl sm:text-4xl lg:text-[46px] font-light leading-[1.2] tracking-[-0.8px] text-white">
             Arcade Architects is a transdisciplinary practice crafting spatial experiences across all scales.
           </h2>
