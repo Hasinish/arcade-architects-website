@@ -54,27 +54,11 @@ class AmbientAudioEngine {
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 32;
     analyser.smoothingTimeConstant = 0.78;
+    analyser.connect(master);
 
     this.masterGain = master;
     this.analyser = analyser;
     this.freqData = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(380, now);
-    filter.Q.setValueAtTime(0.7, now);
-    filter.connect(analyser);
-    analyser.connect(master);
-
-    // Subtle slow LFO on filter cutoff for organic studio breathing
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(0.09, now);
-    lfoGain.gain.setValueAtTime(110, now);
-    lfo.connect(lfoGain);
-    lfoGain.connect(filter.frequency);
-    lfo.start(now);
 
     // Soft distant bird-chirp bus routed into analyser & master
     const chirpBus = ctx.createGain();
@@ -86,7 +70,7 @@ class AmbientAudioEngine {
     chirpFilter.connect(analyser);
     this.chirpGain = chirpBus;
 
-    // Soft ambient piano track (/assets/ambient.mp3) if present, else fallback warm synth pad
+    // Soft ambient piano track (/assets/ambient.mp3)
     const track = new Audio('/assets/ambient.mp3');
     track.loop = true;
     track.preload = 'auto';
@@ -100,46 +84,15 @@ class AmbientAudioEngine {
     trackGain.connect(analyser);
     this.trackSource = trackSrc;
 
-    // Warm Cmaj9 fallback pad (plays only if /assets/ambient.mp3 is missing or fails to load)
-    const padBus = ctx.createGain();
-    padBus.gain.setValueAtTime(1.0, now);
-    padBus.connect(filter);
-
-    const freqs = [130.81, 196.0, 246.94, 293.66, 329.63];
     const created: Array<{ stop?: () => void; disconnect: () => void }> = [
       master,
       analyser,
-      filter,
-      lfo,
-      lfoGain,
       chirpBus,
       chirpFilter,
       trackGain,
-      padBus,
     ];
 
-    const startFallbackPad = () => {
-      if (!this.isPlaying || !this.ctx) return;
-      const t0 = this.ctx.currentTime;
-      freqs.forEach((freq, idx) => {
-        const osc = this.ctx!.createOscillator();
-        const voiceGain = this.ctx!.createGain();
-        osc.type = idx === 0 ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(freq, t0);
-        osc.detune.setValueAtTime((idx - 2) * 3.5, t0);
-        voiceGain.gain.setValueAtTime(idx === 0 ? 0.35 : 0.16, t0);
-        osc.connect(voiceGain);
-        voiceGain.connect(padBus);
-        osc.start(t0);
-        created.push(osc, voiceGain);
-      });
-    };
-
-    track.addEventListener('error', startFallbackPad, { once: true });
-    void track.play().catch(() => {
-      // If autoplay or file fetch fails, keep fallback pad ready
-      startFallbackPad();
-    });
+    void track.play().catch(() => {});
 
     this.nodes = created;
     this.isPlaying = true;
