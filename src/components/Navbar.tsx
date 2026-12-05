@@ -296,7 +296,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
           drawerOpen || isOverHero ? 'text-white' : 'hero-negative-header'
         }`}
       >
-        <div className="relative w-full flex items-center justify-between min-h-[32px]">
+        <div className="relative w-full flex items-start sm:items-center justify-between min-h-[32px]">
           {/* Top-Left: Location & Live Dhaka Clock */}
           <div
             data-nav-item
@@ -337,60 +337,62 @@ export const Navbar: React.FC<NavbarProps> = () => {
             </span>
           </Link>
 
-          {/* Top-Right: Pulsing Tap-for-Sound Hint (until unlocked) + 4-Bar Audio Visualizer + Minimal Menu Trigger */}
-          <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 z-[960]">
-            {!isMuted && !isPlaying && !hideNavForIntro && !drawerOpen && (
+          {/* Top-Right: Menu Trigger on top (mobile) + Sound Equalizer & Tap-for-Sound underneath on mobile / inline left on desktop */}
+          <div className="pointer-events-auto flex flex-col-reverse items-end gap-2 sm:flex-row sm:items-center sm:gap-3 z-[960]">
+            <div className="flex items-center gap-2 sm:gap-3">
+              {!isMuted && !isPlaying && !hideNavForIntro && !drawerOpen && (
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  className="inline-flex items-center text-[9.5px] sm:text-[10.5px] font-semibold tracking-[0.14em] uppercase cursor-pointer animate-pulse whitespace-nowrap"
+                >
+                  Tap for sound
+                </button>
+              )}
+
               <button
                 type="button"
+                data-nav-item
+                style={hideNavForIntro ? { visibility: 'hidden' } : undefined}
                 onClick={toggleMute}
-                className="inline-flex items-center text-[9.5px] sm:text-[10.5px] font-semibold tracking-[0.14em] uppercase cursor-pointer animate-pulse whitespace-nowrap"
+                aria-pressed={isMuted}
+                aria-label={isMuted ? 'Unmute background audio and music' : 'Mute background audio and music'}
+                className={`relative w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-current transition-opacity duration-200 ${
+                  isMuted ? 'opacity-55 hover:opacity-85' : 'opacity-95 hover:opacity-100'
+                }`}
               >
-                Tap for sound
+                {!isMuted && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-full bg-current/15"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-full bg-current/25 border border-current/45 animate-ping"
+                    />
+                  </>
+                )}
+                <span className="relative z-10 flex items-end gap-[3px] h-4">
+                  {[0.38, 0.75, 0.52, 0.88].map((defaultScale, idx) => (
+                    <span
+                      key={idx}
+                      ref={(el) => {
+                        barRefs.current[idx] = el;
+                      }}
+                      style={{ transform: `scaleY(${defaultScale})`, transformOrigin: 'bottom' }}
+                      className="w-[2px] h-4 bg-current block rounded-full will-change-transform"
+                    />
+                  ))}
+                </span>
+                {isMuted && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[22px] h-[1.75px] bg-current -rotate-45 rounded-full"
+                  />
+                )}
               </button>
-            )}
-
-            <button
-              type="button"
-              data-nav-item
-              style={hideNavForIntro ? { visibility: 'hidden' } : undefined}
-              onClick={toggleMute}
-              aria-pressed={isMuted}
-              aria-label={isMuted ? 'Unmute background audio and music' : 'Mute background audio and music'}
-              className={`relative w-9 h-9 rounded-full flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-current transition-opacity duration-200 ${
-                isMuted ? 'opacity-55 hover:opacity-85' : 'opacity-95 hover:opacity-100'
-              }`}
-            >
-              {!isMuted && (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-full bg-current/15"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-full bg-current/25 border border-current/45 animate-ping"
-                  />
-                </>
-              )}
-              <span className="relative z-10 flex items-end gap-[3px] h-4">
-                {[0.38, 0.75, 0.52, 0.88].map((defaultScale, idx) => (
-                  <span
-                    key={idx}
-                    ref={(el) => {
-                      barRefs.current[idx] = el;
-                    }}
-                    style={{ transform: `scaleY(${defaultScale})`, transformOrigin: 'bottom' }}
-                    className="w-[2px] h-4 bg-current block rounded-full will-change-transform"
-                  />
-                ))}
-              </span>
-              {isMuted && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[22px] h-[1.75px] bg-current -rotate-45 rounded-full"
-                />
-              )}
-            </button>
+            </div>
 
             <button
               data-nav-item
