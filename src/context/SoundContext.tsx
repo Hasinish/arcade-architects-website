@@ -26,21 +26,24 @@ export const SoundProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     });
   }, []);
 
-  // Browser autoplay policy: unlock Web Audio + unmuted playback on the very first user gesture
+  // Browser autoplay policy: unlock Web Audio + HTMLAudio on user activation events
   useEffect(() => {
     const unlockOnGesture = () => {
       if (!isMutedRef.current) {
         ambientAudio.start();
       }
-      window.removeEventListener('pointerdown', unlockOnGesture);
+      window.removeEventListener('click', unlockOnGesture);
+      window.removeEventListener('touchend', unlockOnGesture);
       window.removeEventListener('keydown', unlockOnGesture);
     };
 
-    window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
+    window.addEventListener('click', unlockOnGesture, { passive: true });
+    window.addEventListener('touchend', unlockOnGesture, { passive: true });
     window.addEventListener('keydown', unlockOnGesture, { passive: true });
 
     return () => {
-      window.removeEventListener('pointerdown', unlockOnGesture);
+      window.removeEventListener('click', unlockOnGesture);
+      window.removeEventListener('touchend', unlockOnGesture);
       window.removeEventListener('keydown', unlockOnGesture);
       ambientAudio.stop();
     };

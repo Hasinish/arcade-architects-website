@@ -12,7 +12,6 @@ class AmbientAudioEngine {
   private chirpTimer: ReturnType<typeof setTimeout> | null = null;
   private chirpGain: GainNode | null = null;
   private trackEl: HTMLAudioElement | null = null;
-  private trackSource: MediaElementAudioSourceNode | null = null;
   private nodes: Array<{ stop?: () => void; disconnect: () => void }> = [];
 
   start() {
@@ -39,7 +38,10 @@ class AmbientAudioEngine {
       const now = this.ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
       this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
-      this.masterGain.gain.linearRampToValueAtTime(0.35, now + 1.0);
+      this.masterGain.gain.linearRampToValueAtTime(0.45, now + 0.8);
+      if (this.trackEl && this.trackEl.paused) {
+        void this.trackEl.play().catch(() => {});
+      }
       return;
     }
 
@@ -48,7 +50,7 @@ class AmbientAudioEngine {
 
     const master = ctx.createGain();
     master.gain.setValueAtTime(0.0001, now);
-    master.gain.linearRampToValueAtTime(0.35, now + 1.5);
+    master.gain.linearRampToValueAtTime(0.45, now + 1.2);
     master.connect(ctx.destination);
 
     const analyser = ctx.createAnalyser();
@@ -62,7 +64,7 @@ class AmbientAudioEngine {
 
     // Soft distant bird-chirp bus routed into analyser & master
     const chirpBus = ctx.createGain();
-    chirpBus.gain.setValueAtTime(0.85, now);
+    chirpBus.gain.setValueAtTime(0.95, now);
     const chirpFilter = ctx.createBiquadFilter();
     chirpFilter.type = 'lowpass';
     chirpFilter.frequency.setValueAtTime(3400, now);
@@ -70,29 +72,20 @@ class AmbientAudioEngine {
     chirpFilter.connect(analyser);
     this.chirpGain = chirpBus;
 
-    // Soft ambient piano track (/assets/ambient.mp3)
+    // Play /assets/ambient.mp3 directly via HTMLAudioElement (avoids MediaElementSource CORS/silent-zero bugs)
     const track = new Audio('/assets/ambient.mp3');
     track.loop = true;
     track.preload = 'auto';
-    track.crossOrigin = 'anonymous';
+    track.volume = 0.28;
     this.trackEl = track;
-
-    const trackGain = ctx.createGain();
-    trackGain.gain.setValueAtTime(0.45, now); // ~0.16 final output after 0.35 master
-    const trackSrc = ctx.createMediaElementSource(track);
-    trackSrc.connect(trackGain);
-    trackGain.connect(analyser);
-    this.trackSource = trackSrc;
+    void track.play().catch(() => {});
 
     const created: Array<{ stop?: () => void; disconnect: () => void }> = [
       master,
       analyser,
       chirpBus,
       chirpFilter,
-      trackGain,
     ];
-
-    void track.play().catch(() => {});
 
     this.nodes = created;
     this.isPlaying = true;
@@ -155,12 +148,6 @@ class AmbientAudioEngine {
         this.trackEl.src = '';
         this.trackEl = null;
       }
-      try {
-        this.trackSource?.disconnect();
-      } catch {
-        // ignore
-      }
-      this.trackSource = null;
 
       this.nodes.forEach((n) => {
         try {
