@@ -1,7 +1,7 @@
-const MUSIC_VOLUME = 0.4; // 40%
+const MUSIC_VOLUME = 1.0; // 100%
 
 /**
- * Ambient audio controller: preloads & plays /assets/ambient.mp3 (40%).
+ * Ambient audio controller: preloads & plays /assets/ambient.mp3 (100%).
  */
 class AmbientAudioEngine {
   private trackEl: HTMLAudioElement | null = null;
