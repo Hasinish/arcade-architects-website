@@ -34,7 +34,7 @@ export const studioContactConfig: ContactConfig = {
   studioName: 'Arcade Architects',
   tagline: 'Professional 3D Architectural Visualization & Spatial Design Studio',
   principal: 'Hasin Ishrak',
-  locations: ['Cumilla, Bangladesh', 'Dhaka, Bangladesh'],
+  locations: ['House No-194 (Level-05B), Road No-01, Mohakhali DOHS, Dhaka - 1206'],
   primaryEmail: 'a.architects21@gmail.com',
   phoneDisplay: '+880 1673-641140',
   phoneTel: 'tel:+8801673641140',
