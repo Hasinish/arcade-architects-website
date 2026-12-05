@@ -39,7 +39,7 @@ class AmbientAudioEngine {
       const now = this.ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
       this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
-      this.masterGain.gain.linearRampToValueAtTime(0.055, now + 1.0);
+      this.masterGain.gain.linearRampToValueAtTime(0.35, now + 1.0);
       return;
     }
 
@@ -48,7 +48,7 @@ class AmbientAudioEngine {
 
     const master = ctx.createGain();
     master.gain.setValueAtTime(0.0001, now);
-    master.gain.linearRampToValueAtTime(0.055, now + 1.5);
+    master.gain.linearRampToValueAtTime(0.35, now + 1.5);
     master.connect(ctx.destination);
 
     const analyser = ctx.createAnalyser();
@@ -62,10 +62,10 @@ class AmbientAudioEngine {
 
     // Soft distant bird-chirp bus routed into analyser & master
     const chirpBus = ctx.createGain();
-    chirpBus.gain.setValueAtTime(0.95, now);
+    chirpBus.gain.setValueAtTime(0.85, now);
     const chirpFilter = ctx.createBiquadFilter();
     chirpFilter.type = 'lowpass';
-    chirpFilter.frequency.setValueAtTime(3200, now);
+    chirpFilter.frequency.setValueAtTime(3400, now);
     chirpBus.connect(chirpFilter);
     chirpFilter.connect(analyser);
     this.chirpGain = chirpBus;
@@ -78,7 +78,7 @@ class AmbientAudioEngine {
     this.trackEl = track;
 
     const trackGain = ctx.createGain();
-    trackGain.gain.setValueAtTime(2.6, now); // ~0.14 final output after 0.055 master
+    trackGain.gain.setValueAtTime(0.45, now); // ~0.16 final output after 0.35 master
     const trackSrc = ctx.createMediaElementSource(track);
     trackSrc.connect(trackGain);
     trackGain.connect(analyser);
@@ -128,7 +128,7 @@ class AmbientAudioEngine {
       osc.frequency.exponentialRampToValueAtTime(f0 * 0.98, start + dur);
 
       env.gain.setValueAtTime(0.0001, start);
-      env.gain.linearRampToValueAtTime(0.22, start + dur * 0.28);
+      env.gain.linearRampToValueAtTime(0.55, start + dur * 0.28);
       env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
 
       osc.connect(env);
