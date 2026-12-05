@@ -24,6 +24,8 @@ export const ContactsPage: React.FC = () => {
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+      setErrorMsg('Please fill in your name, email, and project message.');
+      setSubmitState('error');
       return;
     }
 
@@ -80,14 +82,17 @@ export const ContactsPage: React.FC = () => {
 
   const handleScheduleClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    // Smooth scroll down to inquiry brief and preselect consultation
+    setSubmitState('idle');
+    setErrorMsg('');
     setFormData((prev) => ({ ...prev, subject: 'Consultation' }));
-    const formEl = document.getElementById('inquiry-form');
-    if (formEl) {
-      formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      const nameInput = document.getElementById('name');
-      if (nameInput) nameInput.focus();
-    }
+    requestAnimationFrame(() => {
+      const formEl = document.getElementById('inquiry-form');
+      if (formEl) {
+        formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const nameInput = document.getElementById('name');
+        if (nameInput) nameInput.focus();
+      }
+    });
   };
 
   // Right column editorial architectural gallery images (genuine assets from public/assets/)
@@ -263,7 +268,7 @@ export const ContactsPage: React.FC = () => {
                 className="contact_form"
               >
                 {submitState === 'sent' || submitState === 'demo' ? (
-                  <div className="p-8 bg-white border border-[#2E2E2E]/15 space-y-5 animate-in fade-in duration-400">
+                  <div className="p-8 bg-white border border-[#2E2E2E]/15 space-y-5">
                     <div className="flex items-center gap-3 text-[#2E2E2E]">
                       <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
                       <h3 className="text-xl font-normal">

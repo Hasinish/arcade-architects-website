@@ -42,9 +42,9 @@ export const SoundProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     });
   }, []);
 
-  // Browser autoplay policy: keep trying on click/touch/scroll/key until audio actually unlocks
+  // Browser autoplay policy: retry on valid user-activation gestures until playback starts
   useEffect(() => {
-    const events = ['click', 'pointerup', 'touchstart', 'touchend', 'keydown', 'wheel'] as const;
+    const events = ['click', 'pointerup', 'touchend', 'keydown'] as const;
 
     const cleanup = () => {
       events.forEach((ev) => window.removeEventListener(ev, unlockOnGesture));

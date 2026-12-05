@@ -36,6 +36,12 @@ export const FloatingActionDock: React.FC = () => {
   }, [location.pathname]);
 
   useEffect(() => {
+    if (shouldRunIntro && status !== 'done') {
+      setOpen(false);
+    }
+  }, [shouldRunIntro, status]);
+
+  useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);

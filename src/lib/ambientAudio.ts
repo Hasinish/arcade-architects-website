@@ -7,6 +7,7 @@ class AmbientAudioEngine {
   private trackEl: HTMLAudioElement | null = null;
   private isPlaying = false;
   private isMuted = false;
+  private inFlightStart: Promise<boolean> | null = null;
   private listeners = new Set<() => void>();
 
   subscribe(fn: () => void): () => void {
@@ -33,65 +34,77 @@ class AmbientAudioEngine {
       track.loop = true;
       track.preload = 'auto';
       track.volume = MUSIC_VOLUME;
-      this.trackEl = track;
-    }
-  }
-
-  /** Preload /assets/ambient.mp3 during Preloader. */
-  preload(timeoutMs = 8000): Promise<void> {
-    this.ensureTrack();
-    const el = this.trackEl;
-    if (!el || el.readyState >= 3) return Promise.resolve();
-    return new Promise<void>((resolve) => {
-      let settled = false;
-      const done = () => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        el.removeEventListener('canplay', done);
-        el.removeEventListener('canplaythrough', done);
-        el.removeEventListener('error', done);
-        resolve();
-      };
-      const timer = setTimeout(done, timeoutMs);
-      el.addEventListener('canplay', done, { once: true });
-      el.addEventListener('canplaythrough', done, { once: true });
-      el.addEventListener('error', done, { once: true });
-      el.load();
-    });
-  }
-
-  startIfUnmuted() {
-    if (!this.isMuted) {
-      this.start();
-    }
-  }
-
-  async start(): Promise<boolean> {
-    if (typeof window === 'undefined') return false;
-    this.ensureTrack();
-
-    if (this.trackEl) {
-      this.trackEl.volume = MUSIC_VOLUME;
-      if (!this.trackEl.paused) {
+      track.addEventListener('play', () => {
         if (!this.isPlaying) {
           this.isPlaying = true;
           this.notify();
         }
-        return true;
+      });
+      track.addEventListener('pause', () => {
+        if (this.isPlaying) {
+          this.isPlaying = false;
+          this.notify();
+        }
+      });
+      this.trackEl = track;
+    }
+  }
+
+  /** Preload /assets/ambient.mp3 in the background (never blocks iOS Safari). */
+  preload(): void {
+    this.ensureTrack();
+    const el = this.trackEl;
+    if (el && el.readyState === 0) {
+      el.load();
+    }
+  }
+
+  startIfUnmuted() {
+    if (!this.isMuted) {
+      void this.start();
+    }
+  }
+
+  async start(): Promise<boolean> {
+    if (typeof window === 'undefined' || this.isMuted) return false;
+    if (this.inFlightStart) return this.inFlightStart;
+    this.ensureTrack();
+
+    const track = this.trackEl;
+    if (!track) return false;
+
+    track.volume = MUSIC_VOLUME;
+    if (!track.paused) {
+      if (!this.isPlaying) {
+        this.isPlaying = true;
+        this.notify();
       }
-      try {
-        await this.trackEl.play();
+      return true;
+    }
+
+    this.inFlightStart = track
+      .play()
+      .then(() => {
+        if (this.isMuted) {
+          track.pause();
+          this.isPlaying = false;
+          this.notify();
+          return false;
+        }
         this.isPlaying = true;
         this.notify();
         return true;
-      } catch {
+      })
+      .catch(() => {
         this.isPlaying = false;
         this.notify();
         return false;
-      }
-    }
-    return false;
+      })
+      .finally(() => {
+        this.inFlightStart = null;
+      });
+
+    return this.inFlightStart;
   }
 
   stop() {

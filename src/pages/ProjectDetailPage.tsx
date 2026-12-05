@@ -85,14 +85,16 @@ export const ProjectDetailPage: React.FC = () => {
           </div>
 
           {/* Full-Bleed Hero Render with Bloom3D Cinematic Aspect */}
-          <div className="project_hero relative w-full aspect-[16/10] sm:aspect-[16/9] md:aspect-[21/10] overflow-hidden bg-[#1E1E1E]">
-            <img
-              src={project.coverImage}
-              alt={project.title}
-              loading="eager"
-              className="project_hero_img w-full h-full object-cover transition-transform duration-1000 ease-out hover:scale-[1.015]"
-            />
-          </div>
+          {project.coverImage && (
+            <div className="project_hero relative w-full aspect-[16/10] sm:aspect-[16/9] md:aspect-[21/10] overflow-hidden bg-[#1E1E1E]">
+              <img
+                src={project.coverImage}
+                alt={project.title}
+                loading="eager"
+                className="project_hero_img w-full h-full object-cover transition-transform duration-1000 ease-out hover:scale-[1.015]"
+              />
+            </div>
+          )}
 
           {/* Project Overview (Bloom3D 2-Column Split: Meta Specs & Editorial Narrative) */}
           <div className="project_overview_container py-14 sm:py-20 md:py-28">
@@ -145,6 +147,7 @@ export const ProjectDetailPage: React.FC = () => {
                 {/* Call to Action Trigger */}
                 <div className="mt-8 pt-4">
                   <button
+                    type="button"
                     onClick={() => navigateWithCurtain('/contacts')}
                     className="bloom-btn-wrap bloom-btn-black inline-block !w-auto !px-8 cursor-pointer"
                   >
@@ -264,12 +267,14 @@ export const ProjectDetailPage: React.FC = () => {
                 className="group relative aspect-[16/10] overflow-hidden bg-[#222222] block cursor-pointer"
               >
                 {/* Background Image */}
-                <img
-                  src={nextP.coverImage}
-                  alt={nextP.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04]"
-                />
+                {nextP.coverImage && (
+                  <img
+                    src={nextP.coverImage}
+                    alt={nextP.title}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04]"
+                  />
+                )}
 
                 {/* Dark Gradient Overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20 group-hover:from-black/90 transition-all duration-400" />

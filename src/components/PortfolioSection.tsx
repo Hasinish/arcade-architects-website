@@ -32,7 +32,7 @@ export const PortfolioSection: React.FC = () => {
         href={`/projects/${project.id}`}
         data-cursor="view"
         onClick={(e) => {
-          if (!e.metaKey && !e.ctrlKey) {
+          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
             e.preventDefault();
             navigateWithCurtain(`/projects/${project.id}`);
           }
@@ -41,12 +41,14 @@ export const PortfolioSection: React.FC = () => {
         aria-label={`View ${project.title} Case Study`}
       >
         {/* Full-Bleed Architectural Visual */}
-        <img
-          src={project.coverImage}
-          alt={project.title}
-          loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.035]"
-        />
+        {project.coverImage && (
+          <img
+            src={project.coverImage}
+            alt={project.title}
+            loading="lazy"
+            className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.035]"
+          />
+        )}
 
         {/* Ambient Dark Overlay */}
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition-colors duration-500 ease-out pointer-events-none" />

@@ -9,6 +9,7 @@ export const SmoothAutoscroll: React.FC = () => {
   const activeRef = useRef(false);
   const originYRef = useRef(0);
   const currentYRef = useRef(0);
+  const virtualYRef = useRef(0);
   const rafRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
 
@@ -42,16 +43,16 @@ export const SmoothAutoscroll: React.FC = () => {
           0,
           document.documentElement.scrollHeight - window.innerHeight
         );
-        const targetY = Math.max(0, Math.min(maxScroll, window.scrollY + deltaY));
+        virtualYRef.current = Math.max(0, Math.min(maxScroll, virtualYRef.current + deltaY));
 
         const lenis = (window as unknown as {
           lenis?: { scrollTo: (y: number, opts?: { immediate?: boolean }) => void };
         }).lenis;
 
         if (lenis) {
-          lenis.scrollTo(targetY, { immediate: true });
+          lenis.scrollTo(virtualYRef.current, { immediate: true });
         } else {
-          window.scrollTo(0, targetY);
+          window.scrollTo(0, virtualYRef.current);
         }
       }
 
@@ -66,7 +67,13 @@ export const SmoothAutoscroll: React.FC = () => {
 
       if (e.button !== 1) return;
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      if (document.querySelector('[data-preloader]') || document.querySelector('[data-navbar-menu]')) {
+      const lenis = (window as unknown as { lenis?: { isStopped?: boolean } }).lenis;
+      if (
+        document.documentElement.style.overflow === 'hidden' ||
+        lenis?.isStopped ||
+        document.querySelector('[data-preloader]') ||
+        document.querySelector('[data-navbar-menu]')
+      ) {
         return;
       }
 
@@ -80,6 +87,7 @@ export const SmoothAutoscroll: React.FC = () => {
       activeRef.current = true;
       originYRef.current = e.clientY;
       currentYRef.current = e.clientY;
+      virtualYRef.current = window.scrollY;
       lastTimeRef.current = performance.now();
       setAnchor({ x: e.clientX, y: e.clientY });
       rafRef.current = requestAnimationFrame(tick);

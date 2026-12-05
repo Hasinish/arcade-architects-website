@@ -37,8 +37,8 @@ function getLayout(
   fanGap: number,
   centerHeight: number,
 ) {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = Math.max(1, window.innerWidth);
+  const vh = Math.max(1, window.innerHeight);
   const scales = Array.from({ length: rings }, (_, i) => fanRatio ** (i + 1));
 
   const halfColumn = 0.5 + scales.reduce((a, s) => a + s * (1 + fanGap), 0);
@@ -166,12 +166,17 @@ export const Preloader: React.FC<PreloaderProps> = ({
             preTweens.push(tw);
           });
 
+        // Fire-and-forget audio preload so iOS Safari never stalls waiting on <audio> canplay
+        ambientAudio.preload();
+
+        const waitWithCap = (p: Promise<unknown>, ms: number) =>
+          Promise.race([p.catch(() => undefined), new Promise<void>((r) => setTimeout(r, ms))]);
+
         const assetTasks: Promise<unknown>[] = [
-          document.fonts.ready,
-          waitForUrl('/assets/hero-poster.jpg', 15000),
-          waitForHeroVideoFrame(3500),
-          ambientAudio.preload(8000),
-          ...otherImgs.map((img) => waitForImage(img, 15000)),
+          waitWithCap(document.fonts.ready, 2500),
+          waitForUrl('/assets/hero-poster.jpg', 12000),
+          waitForHeroVideoFrame(2200),
+          ...otherImgs.map((img) => waitForImage(img, 12000)),
         ];
 
         const total = assetTasks.length;

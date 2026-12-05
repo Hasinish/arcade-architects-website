@@ -47,9 +47,12 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
     }
 
     if (status === 'done') {
-      gsap.set([mediaRef.current, video, scrimRef.current].filter(Boolean), {
-        clearProps: 'clipPath,transform,opacity,visibility',
-      });
+      const contentEl = root.current?.querySelector<HTMLElement>('[data-hero-content]');
+      const actionsEl = root.current?.querySelector<HTMLElement>('[data-hero-actions]');
+      gsap.set(
+        [mediaRef.current, video, scrimRef.current, contentEl, actionsEl].filter(Boolean),
+        { clearProps: 'all' },
+      );
       if (reducedMotion) {
         video.pause();
       } else if (video.paused) {
@@ -198,7 +201,10 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
           <video
             ref={videoRef}
             poster="/assets/hero-poster.jpg"
-            autoPlay={!shouldRunIntro && !window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+            autoPlay={
+              !shouldRunIntro &&
+              (typeof window === 'undefined' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+            }
             loop
             muted
             playsInline

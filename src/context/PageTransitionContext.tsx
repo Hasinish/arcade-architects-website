@@ -67,7 +67,7 @@ export const PageTransitionProvider: React.FC<{ children: React.ReactNode }> = (
       // If already at exact target path, simply scroll to top
       if (location.pathname === to) {
         const lenis = (window as any).lenis;
-        if (lenis) lenis.scrollTo(0);
+        if (lenis) lenis.scrollTo(0, { force: true });
         else window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
@@ -109,7 +109,7 @@ export const PageTransitionProvider: React.FC<{ children: React.ReactNode }> = (
       window.scrollTo(0, 0);
       const lenis = (window as any).lenis;
       if (lenis) {
-        lenis.scrollTo(0, { immediate: true });
+        lenis.scrollTo(0, { immediate: true, force: true });
       }
 
       // 2. Perform React Router navigation
@@ -118,7 +118,7 @@ export const PageTransitionProvider: React.FC<{ children: React.ReactNode }> = (
       // 3. Small RAF tick to ensure target page DOM has mounted at scrollY=0
       requestAnimationFrame(() => {
         window.scrollTo(0, 0);
-        if (lenis) lenis.scrollTo(0, { immediate: true });
+        if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
         setCurtainPhase('revealing');
       });
     }

@@ -41,7 +41,7 @@ const DhakaClock: React.FC = () => {
     <div className="flex items-center gap-1.5 sm:gap-2.5 text-[9.5px] sm:text-[11px] font-semibold tracking-[0.06em] sm:tracking-[0.14em] uppercase tabular-nums select-none">
       <span>DHAKA</span>
       <span className="hidden sm:inline opacity-95">{time.full}</span>
-      <span className="hidden xs:inline sm:hidden opacity-95">{time.compact}</span>
+      <span className="inline sm:hidden opacity-95">{time.compact}</span>
       <span className="hidden md:inline opacity-80">GMT+6</span>
     </div>
   );
@@ -233,8 +233,12 @@ export const Navbar: React.FC<NavbarProps> = () => {
     // 2. If navigating to /contacts
     if (path === '/contacts') {
       if (location.pathname === '/contacts') {
-        if (lenis) lenis.scrollTo(0, { immediate: false, duration: 1 });
-        else window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (lenis) {
+          lenis.start();
+          lenis.scrollTo(0, { immediate: false, duration: 1, force: true });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
         return;
       }
       navigateWithCurtain('/contacts');
@@ -244,8 +248,12 @@ export const Navbar: React.FC<NavbarProps> = () => {
     // 3. If navigating to / (Home top)
     if (path === '/') {
       if (location.pathname === '/') {
-        if (lenis) lenis.scrollTo(0, { immediate: false, duration: 1.2 });
-        else window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (lenis) {
+          lenis.start();
+          lenis.scrollTo(0, { immediate: false, duration: 1.2, force: true });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
         return;
       }
       navigateWithCurtain('/');
@@ -340,13 +348,14 @@ export const Navbar: React.FC<NavbarProps> = () => {
           {/* Top-Right: Menu Trigger on top (mobile) + Sound Equalizer & Tap-for-Sound underneath on mobile / inline left on desktop */}
           <div className="pointer-events-auto flex flex-col-reverse items-end gap-2 sm:flex-row sm:items-center sm:gap-3 z-[960]">
             <div className="flex items-center gap-2 sm:gap-3">
-              {!isMuted && !isPlaying && !hideNavForIntro && !drawerOpen && (
+              {!isMuted && !isPlaying && !hideNavForIntro && !drawerOpen && introStatus === 'done' && (
                 <button
                   type="button"
                   onClick={toggleMute}
-                  className="inline-flex items-center text-[9.5px] sm:text-[10.5px] font-semibold tracking-[0.14em] uppercase cursor-pointer animate-pulse whitespace-nowrap"
+                  className="inline-flex items-center text-[8.5px] sm:text-[10.5px] font-semibold tracking-[0.12em] sm:tracking-[0.14em] uppercase cursor-pointer animate-pulse whitespace-nowrap"
                 >
-                  Tap for sound
+                  <span className="hidden sm:inline">Tap for sound</span>
+                  <span className="inline sm:hidden">Sound</span>
                 </button>
               )}
 
@@ -428,7 +437,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
         <div
           data-navbar-menu
           data-lenis-prevent
-          className={`fixed inset-0 z-[950] bg-[#0A0A0A] text-white flex flex-col justify-between px-8 sm:px-12 md:px-16 pt-28 sm:pt-32 pb-8 sm:pb-12 overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`fixed inset-0 z-[950] bg-[#0A0A0A] text-white flex flex-col justify-between px-8 sm:px-12 md:px-16 pt-28 sm:pt-32 pb-8 sm:pb-12 overflow-y-auto overflow-x-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             isMenuVisible
               ? 'opacity-100 pointer-events-auto scale-100'
               : 'opacity-0 pointer-events-none scale-[0.98]'

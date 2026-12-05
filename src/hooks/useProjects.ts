@@ -85,6 +85,7 @@ async function loadProjects(): Promise<Project[]> {
       })
       .catch((err) => {
         console.warn('[Sanity] Falling back to static projects:', err);
+        cachedProjects = staticProjects;
         return staticProjects;
       })
       .finally(() => {

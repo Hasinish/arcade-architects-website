@@ -123,6 +123,7 @@ body::-webkit-scrollbar {
 
   select,
   [contenteditable="true"],
+  [contenteditable="true"] *,
   iframe,
   video[controls] {
     cursor: auto !important;
