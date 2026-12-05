@@ -228,10 +228,18 @@ export const Navbar: React.FC<NavbarProps> = () => {
 
   return (
     <>
+      {/* Refractive Liquid Glass Navbar Backdrop (flat top, rounded bottom-left & bottom-right) */}
+      {!hideNavForIntro && !drawerOpen && (
+        <div
+          aria-hidden="true"
+          className="fixed top-0 left-0 right-0 z-[959] h-[60px] sm:h-[68px] md:h-[74px] rounded-t-none rounded-b-2xl sm:rounded-b-3xl bg-gradient-to-b from-white/25 via-white/10 to-black/15 backdrop-blur-xl backdrop-saturate-150 border-b border-x border-white/40 shadow-[inset_0_-1px_1px_rgba(255,255,255,0.55),0_8px_32px_rgba(0,0,0,0.12)] pointer-events-none"
+        />
+      )}
+
       {/* Fixed Editorial Top Bar: Pure white over Hero/Menu, Exclusion-blended once scrolled onto light sections */}
       <header
         ref={headerRef}
-        className={`fixed top-0 left-0 right-0 z-[960] px-5 sm:px-8 md:px-10 pt-5 sm:pt-7 md:pt-9 pointer-events-none ${
+        className={`fixed top-0 left-0 right-0 z-[960] px-5 sm:px-8 md:px-10 pt-3.5 sm:pt-4 md:pt-5 pointer-events-none ${
           drawerOpen || isOverHero ? 'text-white' : 'hero-negative-header'
         }`}
       >
