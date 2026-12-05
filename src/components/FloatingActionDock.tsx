@@ -13,6 +13,9 @@ export const FloatingActionDock: React.FC = () => {
     return null;
   }
 
+  const glassPill =
+    'bg-gradient-to-b from-white/28 via-white/12 to-black/25 backdrop-blur-xl backdrop-saturate-150 text-white border border-white/45 shadow-[inset_0_1px_1px_rgba(255,255,255,0.65),inset_0_-1px_2px_rgba(0,0,0,0.28),0_8px_28px_rgba(0,0,0,0.22)] hover:from-white/38 hover:via-white/18 hover:to-black/30 hover:border-white/65 transition-all duration-200';
+
   return (
     <div
       className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-[890] flex flex-col items-end gap-2.5"
@@ -27,13 +30,13 @@ export const FloatingActionDock: React.FC = () => {
         <a
           href={`mailto:${studioContactConfig.primaryEmail}`}
           onClick={() => setOpen(false)}
-          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-[#161616]/45 backdrop-blur-md text-white border border-white/35 shadow-[0_4px_24px_rgba(0,0,0,0.22)] hover:bg-[#161616]/65 hover:border-white/55 transition-all"
+          className={`group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full ${glassPill}`}
           aria-label="Email Studio"
         >
-          <span className="text-[11px] uppercase tracking-[1.4px] font-medium">
+          <span className="text-[11px] uppercase tracking-[1.4px] font-medium drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]">
             Email
           </span>
-          <Mail className="w-4 h-4" />
+          <Mail className="w-4 h-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
         </a>
 
         <button
@@ -42,13 +45,13 @@ export const FloatingActionDock: React.FC = () => {
             setOpen(false);
             navigateWithCurtain('/contacts');
           }}
-          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-[#161616]/45 backdrop-blur-md text-white border border-white/35 shadow-[0_4px_24px_rgba(0,0,0,0.22)] hover:bg-[#161616]/65 hover:border-white/55 transition-all cursor-pointer"
+          className={`group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full cursor-pointer ${glassPill}`}
           aria-label="Schedule Consultation"
         >
-          <span className="text-[11px] uppercase tracking-[1.4px] font-medium">
+          <span className="text-[11px] uppercase tracking-[1.4px] font-medium drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]">
             Book Call
           </span>
-          <Calendar className="w-4 h-4" />
+          <Calendar className="w-4 h-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
         </button>
 
         <a
@@ -56,13 +59,13 @@ export const FloatingActionDock: React.FC = () => {
           target="_blank"
           rel="noreferrer"
           onClick={() => setOpen(false)}
-          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-[#161616]/45 backdrop-blur-md text-white border border-white/35 shadow-[0_4px_24px_rgba(0,0,0,0.22)] hover:bg-[#161616]/65 hover:border-white/55 transition-all"
+          className={`group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full ${glassPill}`}
           aria-label="Chat on WhatsApp"
         >
-          <span className="text-[11px] uppercase tracking-[1.4px] font-medium">
+          <span className="text-[11px] uppercase tracking-[1.4px] font-medium drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]">
             WhatsApp
           </span>
-          <MessageCircle className="w-4 h-4" />
+          <MessageCircle className="w-4 h-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
         </a>
       </div>
 
@@ -72,9 +75,13 @@ export const FloatingActionDock: React.FC = () => {
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={open ? 'Close quick actions' : 'Open quick actions'}
-        className="w-11 h-11 rounded-full bg-[#161616]/45 backdrop-blur-md text-white border border-white/40 shadow-[0_4px_24px_rgba(0,0,0,0.25)] flex items-center justify-center hover:bg-[#161616]/65 hover:border-white/60 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+        className={`w-11 h-11 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 cursor-pointer ${glassPill}`}
       >
-        {open ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+        {open ? (
+          <X className="w-4 h-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
+        ) : (
+          <Plus className="w-4 h-4 drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
+        )}
       </button>
     </div>
   );
