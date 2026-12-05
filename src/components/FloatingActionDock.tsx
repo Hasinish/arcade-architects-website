@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Calendar, Mail, MessageCircle, Plus, X } from 'lucide-react';
 import { useIntro } from '../context/IntroContext';
 import { useCinematicNavigation } from '../context/PageTransitionContext';
@@ -6,9 +7,32 @@ import { studioContactConfig } from '../config/contact';
 
 export const FloatingActionDock: React.FC = () => {
   const [open, setOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
   const dockRef = useRef<HTMLDivElement>(null);
+  const location = useLocation();
   const { shouldRunIntro, status } = useIntro();
   const { navigateWithCurtain } = useCinematicNavigation();
+
+  // Hide dock over Hero (where Explore/Start CTAs sit) and reveal smoothly once scrolled past
+  useEffect(() => {
+    const updateVisibility = () => {
+      if (location.pathname !== '/') {
+        setIsVisible(true);
+        return;
+      }
+      const pastHero = window.scrollY > window.innerHeight * 0.55;
+      setIsVisible(pastHero);
+      if (!pastHero) setOpen(false);
+    };
+
+    updateVisibility();
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('resize', updateVisibility, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateVisibility);
+      window.removeEventListener('resize', updateVisibility);
+    };
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -44,7 +68,9 @@ export const FloatingActionDock: React.FC = () => {
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.25rem)',
         right: 'calc(env(safe-area-inset-right, 0px) + 1.25rem)',
       }}
-      className="fixed z-[890] flex flex-col items-end gap-2.5"
+      className={`fixed z-[890] flex flex-col items-end gap-2.5 transition-all duration-300 ${
+        isVisible ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-90 pointer-events-none'
+      }`}
     >
       {/* Expandable Action Buttons */}
       {open && (
