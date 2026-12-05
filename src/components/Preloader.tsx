@@ -133,6 +133,7 @@ export const Preloader: React.FC<PreloaderProps> = ({
       const otherImgs = others.map((f) => f.querySelector('img') as HTMLImageElement);
       const counterEl = el.querySelector<HTMLElement>('[data-counter]')!;
       const counterWrap = el.querySelector<HTMLElement>('[data-counter-wrap]')!;
+      const spinnerWrap = el.querySelector<HTMLElement>('[data-loading-spinner]');
 
       const run = async () => {
         // Yield until sibling Hero's useLayoutEffect commits heroStageRef
@@ -187,7 +188,17 @@ export const Preloader: React.FC<PreloaderProps> = ({
         await tweenCounterTo(100, 0.35);
         if (cancelled) return;
 
-        // Brief beat at 100, then dismiss the counter before the hero reveal choreography
+        // Brief beat at 100, then dismiss the center spinner + counter before the hero reveal choreography
+        if (spinnerWrap) {
+          const spinTw = gsap.to(spinnerWrap, {
+            autoAlpha: 0,
+            scale: 0.92,
+            duration: 0.35,
+            delay: 0.12,
+            ease: 'power2.out',
+          });
+          preTweens.push(spinTw);
+        }
         await new Promise<void>((resolve) => {
           const tw = gsap.to(counterWrap, {
             yPercent: -120,
@@ -395,6 +406,17 @@ export const Preloader: React.FC<PreloaderProps> = ({
           />
         </div>
       ))}
+
+      {/* Centered spinning loader while hero assets & fonts download */}
+      <div
+        data-loading-spinner
+        className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-3.5"
+      >
+        <div className="w-7 h-7 rounded-full border-[1.5px] border-[#2E2E2E]/15 border-t-[#2E2E2E] animate-spin" />
+        <span className="text-[10px] font-medium tracking-[0.22em] text-[#595959] uppercase">
+          Loading Assets
+        </span>
+      </div>
 
       {/* Bottom-left counter + subtle studio label */}
       <div className="absolute bottom-6 left-6 overflow-hidden md:bottom-10 md:left-10 z-20">
