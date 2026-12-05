@@ -7,6 +7,7 @@ import { studioContactConfig } from '../config/contact';
 
 export const FloatingActionDock: React.FC = () => {
   const [open, setOpen] = useState(false);
+  const [hasClicked, setHasClicked] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const dockRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
@@ -121,12 +122,23 @@ export const FloatingActionDock: React.FC = () => {
       {/* Main Dock Toggle */}
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          setHasClicked(true);
+          setOpen((prev) => !prev);
+        }}
         aria-expanded={open}
         aria-label={open ? 'Close quick actions' : 'Open quick actions'}
-        className={`w-11 h-11 rounded-full flex items-center justify-center active:scale-95 cursor-pointer ${glassPill}`}
+        className={`relative w-11 h-11 rounded-full flex items-center justify-center active:scale-95 cursor-pointer ${glassPill}`}
       >
-        {open ? <X className="w-4 h-4 text-white" /> : <Plus className="w-4 h-4 text-white" />}
+        {isVisible && !hasClicked && !open && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-full bg-white/25 border border-white/50 animate-ping"
+          />
+        )}
+        <span className="relative z-10 flex items-center justify-center">
+          {open ? <X className="w-4 h-4 text-white" /> : <Plus className="w-4 h-4 text-white" />}
+        </span>
       </button>
     </div>
   );
