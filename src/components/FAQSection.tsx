@@ -31,16 +31,19 @@ export const FAQSection: React.FC = () => {
 
                   {/* Accordion Trigger Header */}
                   <button
+                    id={`faq-trigger-${index}`}
+                    type="button"
                     onClick={() => toggleIndex(index)}
-                    className="w-full py-6 flex items-center justify-between text-left cursor-pointer focus:outline-none transition-colors"
+                    className="w-full py-6 flex items-center justify-between text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E2E2E]/40 focus-visible:rounded-sm transition-colors"
                     aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${index}`}
                   >
                     <span className="font-sans text-base md:text-[17px] font-medium text-[#2E2E2E] pr-6">
                       {faq.question}
                     </span>
 
                     {/* Minimal 18x18 Geometric Plus / Minus Icon matching Bloom3D */}
-                    <div className="flex-shrink-0 text-[#2E2E2E] transition-transform duration-300">
+                    <div className="flex-shrink-0 text-[#2E2E2E] transition-transform duration-300" aria-hidden="true">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 18 18"
@@ -59,8 +62,12 @@ export const FAQSection: React.FC = () => {
 
                   {/* Expandable Answer Panel */}
                   <div
-                    className={`overflow-hidden transition-all duration-400 ease-in-out ${
-                      isOpen ? 'max-h-96 opacity-100 pb-7' : 'max-h-0 opacity-0'
+                    id={`faq-panel-${index}`}
+                    role="region"
+                    aria-labelledby={`faq-trigger-${index}`}
+                    aria-hidden={!isOpen}
+                    className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                      isOpen ? 'max-h-96 opacity-100 visible pb-7' : 'max-h-0 opacity-0 invisible'
                     }`}
                   >
                     <p className="font-sans text-[15px] leading-[1.65] text-[#2E2E2E]/80 max-w-2xl">

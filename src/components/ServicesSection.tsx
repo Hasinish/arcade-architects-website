@@ -96,6 +96,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
 
   // Dragging state for UI styling
   const [isDragging, setIsDragging] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   // Physics, animation, and coordinate references
   const currentXRef = useRef(0);
@@ -145,12 +146,21 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
       img.src = service.image;
     });
 
-    // Check user reduced motion preference
+    // Check user reduced motion preference + listen for changes
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mediaQuery.matches) {
-      AUTO_SPEED.current = 0;
-      velocityRef.current = 0;
-    }
+    const applyReducedMotion = (reduced: boolean) => {
+      setPrefersReducedMotion(reduced);
+      if (reduced) {
+        AUTO_SPEED.current = 0;
+        velocityRef.current = 0;
+      } else {
+        AUTO_SPEED.current = -25;
+      }
+    };
+    applyReducedMotion(mediaQuery.matches);
+    const onChange = (e: MediaQueryListEvent) => applyReducedMotion(e.matches);
+    mediaQuery.addEventListener('change', onChange);
+    return () => mediaQuery.removeEventListener('change', onChange);
   }, []);
 
   // Update metrics on resize while preserving currently centered service
@@ -207,13 +217,16 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
   }, [total]);
 
   // Differential incremental tween helper (immune to boundary wrapping glitches)
-  const startTweenDelta = useCallback((deltaX: number, duration: number = 420) => {
-    modeRef.current = 'TWEEN';
-    tweenDeltaXRef.current = deltaX;
-    tweenLastProgressRef.current = 0;
-    tweenStartRef.current = performance.now();
-    tweenDurationRef.current = duration;
-  }, []);
+  const startTweenDelta = useCallback(
+    (deltaX: number, duration: number = 420) => {
+      modeRef.current = 'TWEEN';
+      tweenDeltaXRef.current = deltaX;
+      tweenLastProgressRef.current = 0;
+      tweenStartRef.current = performance.now();
+      tweenDurationRef.current = prefersReducedMotion ? 0 : duration;
+    },
+    [prefersReducedMotion],
+  );
 
   // Main high-performance Animation Frame Loop (Zero React state updates per frame)
   useEffect(() => {
@@ -260,8 +273,9 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
             modeRef.current = 'AUTO';
           }
         } else if (modeRef.current === 'TWEEN') {
-          const elapsed = now - tweenStartRef.current;
-          const progress = Math.min(1, elapsed / tweenDurationRef.current);
+          const duration = tweenDurationRef.current;
+          const elapsed = Math.max(0, now - tweenStartRef.current);
+          const progress = duration <= 0 ? 1 : Math.min(1, elapsed / duration);
           // Quintic ease-out curve: 1 - (1 - t)^5
           const ease = 1 - Math.pow(1 - progress, 5);
 
@@ -454,20 +468,30 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
       const step = itemWidth + gap;
       const cycleWidth = total * step;
       const screenCenterX = window.innerWidth / 2;
+      const stageLeft = (e.currentTarget as HTMLElement).getBoundingClientRect().left;
+      const pointerTrackX = e.clientX - stageLeft - currentXRef.current;
+      const clickedIndex = Math.floor(pointerTrackX / step);
 
-      const clickedIndex = Math.floor((e.clientX - currentXRef.current) / step);
       if (clickedIndex >= 0 && clickedIndex < displayItems.length) {
         const item = displayItems[clickedIndex];
         if (item.serviceIndex === activeIndexRef.current) {
+          velocityRef.current = isHoveredRef.current ? 0 : AUTO_SPEED.current;
+          modeRef.current = 'AUTO';
+          lastTimeRef.current = performance.now();
           onOpenInquiry(item.title);
-        } else {
-          const itemCurrentScreenCenter = currentXRef.current + item.globalIndex * step + itemWidth / 2;
-          let delta = (itemCurrentScreenCenter - screenCenterX) % cycleWidth;
-          if (delta > cycleWidth / 2) delta -= cycleWidth;
-          if (delta < -cycleWidth / 2) delta += cycleWidth;
-          startTweenDelta(-delta, 440);
+          return;
         }
+        const itemCurrentScreenCenter = currentXRef.current + item.globalIndex * step + itemWidth / 2;
+        let delta = (itemCurrentScreenCenter - screenCenterX) % cycleWidth;
+        if (delta > cycleWidth / 2) delta -= cycleWidth;
+        if (delta < -cycleWidth / 2) delta += cycleWidth;
+        startTweenDelta(-delta, 440);
+        return;
       }
+
+      velocityRef.current = isHoveredRef.current ? 0 : AUTO_SPEED.current;
+      modeRef.current = 'AUTO';
+      lastTimeRef.current = performance.now();
       return;
     }
 
@@ -485,26 +509,29 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
     lastTimeRef.current = performance.now();
   };
 
-  // Keyboard navigation: Left / Right arrows shift gallery by one image
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
+  const handleLostPointerCapture = () => {
+    if (modeRef.current === 'DRAGGING') {
+      setIsDragging(false);
+      velocityRef.current = isHoveredRef.current ? 0 : AUTO_SPEED.current;
+      modeRef.current = 'AUTO';
+      lastTimeRef.current = performance.now();
+    }
+  };
 
-      const { itemWidth, gap } = metricsRef.current;
-      const step = itemWidth + gap;
+  // Scoped keyboard navigation when carousel stage is focused
+  const handleStageKeyDown = (e: React.KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const { itemWidth, gap } = metricsRef.current;
+    const step = itemWidth + gap;
 
-      if (e.key === 'ArrowLeft') {
-        // Shift right by step (bring previous image to center)
-        startTweenDelta(step, 380);
-      } else if (e.key === 'ArrowRight') {
-        // Shift left by step (bring next image to center)
-        startTweenDelta(-step, 380);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [startTweenDelta]);
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      startTweenDelta(step, 380);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      startTweenDelta(-step, 380);
+    }
+  };
 
   const activeService = services[activeSlideIndex] || services[0];
 
@@ -527,6 +554,11 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
       {/* Horizontal Draggable Infinite Filmstrip Stage */}
       <div
         data-cursor="drag"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Studio Disciplines"
+        tabIndex={0}
+        onKeyDown={handleStageKeyDown}
         onPointerEnter={(e) => {
           if (e.pointerType === 'mouse') {
             isHoveredRef.current = true;
@@ -541,7 +573,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className={`relative w-full overflow-hidden touch-pan-y h-[210px] md:h-[285px] lg:h-[375px] ${
+        onLostPointerCapture={handleLostPointerCapture}
+        className={`relative w-full overflow-hidden touch-pan-y h-[210px] md:h-[285px] lg:h-[375px] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >

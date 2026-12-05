@@ -51,6 +51,7 @@ function computeShouldRunIntro(pathname: string): boolean {
 interface IntroApi {
   status: IntroStatus;
   shouldRunIntro: boolean;
+  replayCount: number;
   /** Add Hero/Navbar tweens to the master timeline at the `reveal` label. */
   register: (builder: IntroBuilder) => () => void;
   /** Claim intro orchestration so fallback auto-reveal doesn't fire prematurely. */
@@ -86,6 +87,7 @@ export const IntroProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     ),
   );
   const [status, setStatus] = useState<IntroStatus>(() => (shouldRunIntro ? 'pending' : 'done'));
+  const [replayCount, setReplayCount] = useState(0);
 
   const builders = useRef(new Set<IntroBuilder>());
   const claimed = useRef(false);
@@ -129,6 +131,7 @@ export const IntroProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       claimed.current = false;
       setShouldRunIntro(true);
       setStatus('pending');
+      setReplayCount((c) => c + 1);
     }
   }, [location.pathname, location.search, location.key, status]);
 
@@ -244,6 +247,7 @@ export const IntroProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     () => ({
       status,
       shouldRunIntro,
+      replayCount,
       register,
       claim,
       conduct,
@@ -252,7 +256,7 @@ export const IntroProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       waitForHeroVideoFrame,
       startHeroVideo,
     }),
-    [status, shouldRunIntro, register, claim, conduct, registerHeroStage, getHeroStage, waitForHeroVideoFrame, startHeroVideo],
+    [status, shouldRunIntro, replayCount, register, claim, conduct, registerHeroStage, getHeroStage, waitForHeroVideoFrame, startHeroVideo],
   );
 
   return <IntroContext.Provider value={api}>{children}</IntroContext.Provider>;

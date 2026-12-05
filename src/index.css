@@ -56,8 +56,10 @@ body::-webkit-scrollbar {
   transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.bloom-btn-wrap:hover .btn-text-inner {
-  transform: translateY(-50%);
+@media (hover: hover) and (pointer: fine) {
+  .bloom-btn-wrap:hover .btn-text-inner {
+    transform: translateY(-50%);
+  }
 }
 
 .bloom-btn-wrap .btn-label {
@@ -74,8 +76,10 @@ body::-webkit-scrollbar {
   color: #121212;
 }
 
-.bloom-btn-white:hover {
-  background-color: #F0F0F0;
+@media (hover: hover) and (pointer: fine) {
+  .bloom-btn-white:hover {
+    background-color: #F0F0F0;
+  }
 }
 
 /* Nav Link Underline on Hover */
@@ -97,22 +101,31 @@ body::-webkit-scrollbar {
   transition: width 0.35s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.bloom-nav-link:hover::after {
-  width: 100%;
+@media (hover: hover) and (pointer: fine) {
+  .bloom-nav-link:hover::after {
+    width: 100%;
+  }
 }
 
-/* Custom Cursor System: Hide default OS cursor on fine pointer (mouse) devices */
-@media (pointer: fine) {
+/* Custom Cursor System: Hide default OS cursor on fine pointer devices (excluding reduced motion) */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   *,
   *::before,
   *::after {
     cursor: none !important;
   }
 
-  /* Preserve natural I-beam text cursor for form inputs & textareas */
+  /* Preserve natural native cursors for form controls & embeds */
   input,
   textarea {
     cursor: text !important;
+  }
+
+  select,
+  [contenteditable="true"],
+  iframe,
+  video[controls] {
+    cursor: auto !important;
   }
 }
 
@@ -153,7 +166,12 @@ body::-webkit-scrollbar {
   transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.hero-cta:hover .hero-cta-roller,
+@media (hover: hover) and (pointer: fine) {
+  .hero-cta:hover .hero-cta-roller,
+  .hero-cta:focus-visible .hero-cta-roller {
+    transform: translateY(-50%);
+  }
+}
 .hero-cta:focus-visible .hero-cta-roller {
   transform: translateY(-50%);
 }
@@ -230,6 +248,18 @@ body::-webkit-scrollbar {
   transform: scaleX(0);
   transform-origin: right center;
   opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloom-btn-wrap .btn-text-inner,
+  .bloom-nav-link,
+  .bloom-nav-link::after,
+  .hero-cta-roller,
+  .hero-cta-arrow > span,
+  .hero-cta::after,
+  .hero-cta-primary::before {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @supports not (mix-blend-mode: difference) {

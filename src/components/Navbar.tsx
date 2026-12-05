@@ -57,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { navigateWithCurtain, curtainPhase } = useCinematicNavigation();
-  const { register, status: introStatus, shouldRunIntro } = useIntro();
+  const { register, status: introStatus, shouldRunIntro, replayCount } = useIntro();
   const hideNavForIntro = shouldRunIntro && introStatus === 'pending' && location.pathname === '/';
 
   // Dynamic background renders for Option 1 hover previews (preloads active section visuals)
@@ -107,7 +107,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
         ctx.revert();
       };
     },
-    { scope: headerRef, dependencies: [register, shouldRunIntro, location.pathname] },
+    { scope: headerRef, dependencies: [register, shouldRunIntro, replayCount, location.pathname] },
   );
 
   useEffect(() => {

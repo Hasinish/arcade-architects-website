@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 
 type CursorType = 'default' | 'pointer' | 'view' | 'drag';
@@ -6,7 +6,8 @@ type CursorType = 'default' | 'pointer' | 'view' | 'drag';
 export const CustomCursor: React.FC = () => {
   const [cursorType, setCursorType] = useState<CursorType>('default');
   const [isVisible, setIsVisible] = useState(false);
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const isVisibleRef = useRef(false);
+  const [isDisabled, setIsDisabled] = useState(false);
 
   // Raw mouse coordinates
   const mouseX = useMotionValue(-100);
@@ -18,28 +19,39 @@ export const CustomCursor: React.FC = () => {
   const smoothY = useSpring(mouseY, springConfig);
 
   useEffect(() => {
-    // Check if device supports fine pointer (mouse/trackpad). Disable on touch screens.
-    if (window.matchMedia('(pointer: coarse)').matches) {
-      setIsTouchDevice(true);
-      return;
-    }
+    const coarseMq = window.matchMedia('(pointer: coarse)');
+    const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const syncDisabled = () => {
+      setIsDisabled(coarseMq.matches || reducedMq.matches);
+    };
+    syncDisabled();
+
+    const setVisibleSafe = (next: boolean) => {
+      if (isVisibleRef.current !== next) {
+        isVisibleRef.current = next;
+        setIsVisible(next);
+      }
+    };
 
     const handleMouseMove = (e: MouseEvent) => {
+      if (coarseMq.matches || reducedMq.matches) return;
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
 
-      // Detect hover target attributes or tags
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
-      // When hovering over text inputs, hide custom cursor so native I-beam is unobscured
-      const isTextInput = target.closest('input, textarea');
-      if (isTextInput) {
-        setIsVisible(false);
+      // Hide custom cursor over text inputs, editable areas, selects, iframes, or video controls
+      const isNativeCursorTarget = target.closest(
+        'input, textarea, select, [contenteditable="true"], iframe, video[controls]'
+      );
+      if (isNativeCursorTarget) {
+        setVisibleSafe(false);
         return;
       }
 
-      if (!isVisible) setIsVisible(true);
+      setVisibleSafe(true);
 
       const cursorTarget = target.closest('[data-cursor]') as HTMLElement | null;
       if (cursorTarget) {
@@ -54,7 +66,6 @@ export const CustomCursor: React.FC = () => {
         }
       }
 
-      // Check for clickable elements
       const isClickable = target.closest('a, button, select, [role="button"], label, .cursor-pointer');
       if (isClickable) {
         setCursorType('pointer');
@@ -63,21 +74,37 @@ export const CustomCursor: React.FC = () => {
       }
     };
 
-    const handleMouseLeave = () => setIsVisible(false);
-    const handleMouseEnter = () => setIsVisible(true);
+    const handlePointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') {
+        setVisibleSafe(false);
+      }
+    };
 
+    const handleMouseLeave = () => setVisibleSafe(false);
+    const handleMouseEnter = () => {
+      if (!coarseMq.matches && !reducedMq.matches) setVisibleSafe(true);
+    };
+
+    coarseMq.addEventListener('change', syncDisabled);
+    reducedMq.addEventListener('change', syncDisabled);
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('pointerdown', handlePointerDown, { passive: true });
+    window.addEventListener('blur', handleMouseLeave);
     document.addEventListener('mouseleave', handleMouseLeave);
     document.addEventListener('mouseenter', handleMouseEnter);
 
     return () => {
+      coarseMq.removeEventListener('change', syncDisabled);
+      reducedMq.removeEventListener('change', syncDisabled);
       window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('blur', handleMouseLeave);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
     };
   }, [mouseX, mouseY]);
 
-  if (isTouchDevice) return null;
+  if (isDisabled) return null;
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[9998] overflow-hidden">

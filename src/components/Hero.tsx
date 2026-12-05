@@ -14,7 +14,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const introLogoRef = useRef<HTMLDivElement>(null);
-  const { register, status, shouldRunIntro, registerHeroStage } = useIntro();
+  const { register, status, shouldRunIntro, replayCount, registerHeroStage } = useIntro();
   const isIntroActive = shouldRunIntro && status !== 'done';
 
   // Register hero media stage before paint so Preloader can animate it directly
@@ -33,6 +33,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
     const video = videoRef.current;
     if (!video) return;
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (shouldRunIntro && status === 'pending') {
       video.pause();
       if (video.currentTime !== 0) {
@@ -49,7 +50,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
       gsap.set([mediaRef.current, video, scrimRef.current].filter(Boolean), {
         clearProps: 'clipPath,transform,opacity,visibility',
       });
-      if (video.paused) {
+      if (reducedMotion) {
+        video.pause();
+      } else if (video.paused) {
         video.play().catch(() => {
           // autoplay fallback handled by muted+playsInline
         });
@@ -144,21 +147,26 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
       });
 
       let lastWidth = window.innerWidth;
+      let resizeRaf = 0;
       const onResize = () => {
-        if (!revealed || window.innerWidth === lastWidth) return;
-        lastWidth = window.innerWidth;
-        split();
+        if (!revealed || window.innerWidth === lastWidth || resizeRaf) return;
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = 0;
+          lastWidth = window.innerWidth;
+          split();
+        });
       };
       window.addEventListener('resize', onResize);
 
       return () => {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
         unregister();
         window.removeEventListener('resize', onResize);
         splits.forEach((s) => s.revert());
         ctx.revert();
       };
     },
-    { scope: root, dependencies: [register, shouldRunIntro] },
+    { scope: root, dependencies: [register, shouldRunIntro, replayCount] },
   );
 
   return (
@@ -167,16 +175,16 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
       data-nav-theme="dark"
       className={
         isIntroActive
-          ? 'relative w-full h-[200vh] -mb-[100vh]'
-          : 'relative w-full h-[200vh] -mb-[100vh] z-10'
+          ? 'relative w-full h-[200dvh] -mb-[100dvh]'
+          : 'relative w-full h-[200dvh] -mb-[100dvh] z-10'
       }
     >
-      {/* Fullscreen 100vh Viewport (non-sticky during intro so content layers cleanly above Preloader) */}
+      {/* Fullscreen 100dvh Viewport (non-sticky during intro so content layers cleanly above Preloader) */}
       <div
         className={
           isIntroActive
-            ? 'relative w-full h-screen overflow-hidden bg-[#121212]'
-            : 'sticky top-0 left-0 w-full h-screen overflow-hidden bg-[#121212]'
+            ? 'relative w-full h-[100dvh] overflow-hidden bg-[#121212]'
+            : 'sticky top-0 left-0 w-full h-[100dvh] overflow-hidden bg-[#121212]'
         }
       >
         {/* Edge-to-Edge Background Architectural Visual / Showreel (Single <video> revealed & expanded by Preloader) */}
@@ -192,7 +200,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
           <video
             ref={videoRef}
             poster="/assets/hero-poster.jpg"
-            autoPlay={!shouldRunIntro}
+            autoPlay={!shouldRunIntro && !window.matchMedia('(prefers-reduced-motion: reduce)').matches}
             loop
             muted
             playsInline
@@ -219,7 +227,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
               <svg
                 viewBox="0 0 100 112"
                 fill="currentColor"
-                aria-label="Arcade Architects"
+                aria-hidden="true"
                 style={{
                   height: 'var(--intro-logo-size, min(17vh, 17vw))',
                   width: 'auto',

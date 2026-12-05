@@ -21,13 +21,9 @@ export interface ContactConfig {
   phoneTel: string;
   whatsappUrl: string;
   phoneStatus: string;
+  officeHours: string;
   consultationStatus: string;
   socials: SocialLink[];
-  submissionStatus: {
-    isConfigured: boolean;
-    provider: 'unconfigured' | 'formspree' | 'resend' | 'emailjs';
-    directEmailFallback: string;
-  };
 }
 
 export const studioContactConfig: ContactConfig = {
@@ -40,6 +36,7 @@ export const studioContactConfig: ContactConfig = {
   phoneTel: 'tel:+8801673641140',
   whatsappUrl: 'https://wa.me/8801673641140',
   phoneStatus: 'Direct line and WhatsApp: +880 1673-641140',
+  officeHours: 'Sat – Thu, 10:00 AM – 7:00 PM',
   consultationStatus: 'Strategy sessions scheduled upon project briefing review',
   socials: [
     {
@@ -49,10 +46,5 @@ export const studioContactConfig: ContactConfig = {
       isExternal: true,
     },
   ],
-  submissionStatus: {
-    isConfigured: false,
-    provider: 'unconfigured',
-    directEmailFallback: 'a.architects21@gmail.com',
-  },
 };
 

@@ -110,7 +110,7 @@ export const ContactsPage: React.FC = () => {
     {
       src: '/assets/Exterior/USA/1.jpg',
       caption: '04 / Cantilever Villa',
-      title: 'Private Estate — Highland Landscape Visualization',
+      title: 'Cantilever Cliff Villa — California, USA',
     },
   ];
 
@@ -284,7 +284,7 @@ export const ContactsPage: React.FC = () => {
                           <div className="flex items-start gap-2.5 p-3.5 bg-[#F7F7F7] border border-[#2E2E2E]/10 text-xs text-[#2E2E2E]/70">
                             <AlertCircle className="w-4 h-4 text-[#2E2E2E]/60 shrink-0 mt-0.5" />
                             <div>
-                              <strong>Preview Notice:</strong> Set <code className="font-mono">VITE_WEB3FORMS_ACCESS_KEY</code> to enable live email dispatch.
+                              <strong>Direct Dispatch Recommended:</strong> Online form delivery is currently offline in this preview. Please send your brief via email or WhatsApp below so our team receives it immediately.
                             </div>
                           </div>
                         </>
@@ -343,7 +343,7 @@ export const ContactsPage: React.FC = () => {
                         id="name"
                         type="text"
                         required
-                        placeholder="John"
+                        placeholder="Your full name"
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         className="w-full py-3.5 bg-transparent border-b border-[#2E2E2E]/25 text-base sm:text-lg text-[#2E2E2E] placeholder-[#2E2E2E]/30 focus:outline-none focus:border-[#2E2E2E] transition-colors rounded-none"
@@ -359,7 +359,7 @@ export const ContactsPage: React.FC = () => {
                         id="email"
                         type="email"
                         required
-                        placeholder="john@company.com"
+                        placeholder="you@domain.com"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         className="w-full py-3.5 bg-transparent border-b border-[#2E2E2E]/25 text-base sm:text-lg text-[#2E2E2E] placeholder-[#2E2E2E]/30 focus:outline-none focus:border-[#2E2E2E] transition-colors rounded-none"
@@ -374,7 +374,7 @@ export const ContactsPage: React.FC = () => {
                       <input
                         id="company"
                         type="text"
-                        placeholder="company.com"
+                        placeholder="Studio or company name (optional)"
                         value={formData.organization}
                         onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
                         className="w-full py-3.5 bg-transparent border-b border-[#2E2E2E]/25 text-base sm:text-lg text-[#2E2E2E] placeholder-[#2E2E2E]/30 focus:outline-none focus:border-[#2E2E2E] transition-colors rounded-none"

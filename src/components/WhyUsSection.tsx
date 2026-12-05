@@ -112,6 +112,7 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ onOpenInquiry: _onOp
       lenis.on('scroll', onScroll);
     }
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     updateStrokes();
 
     return () => {
@@ -120,6 +121,7 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ onOpenInquiry: _onOp
         lenis.off('scroll', onScroll);
       }
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, []);
 
@@ -150,7 +152,7 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ onOpenInquiry: _onOp
       className="relative z-20 w-full h-[300vh] bg-[#F7F7F7] text-[#2E2E2E]"
     >
       {/* Sticky Fullscreen Viewport Stage */}
-      <div className="sticky top-0 left-0 w-full h-screen overflow-hidden flex items-center px-8 md:px-16 lg:px-20">
+      <div className="sticky top-0 left-0 w-full min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden flex items-center py-14 lg:py-0 px-8 md:px-16 lg:px-20">
         <div className="w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16">
           {/* Left Column: Numbered Advantages Accordion (Width: 50%) */}
           <div className="w-full lg:w-1/2 flex flex-col justify-center">
@@ -163,10 +165,13 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ onOpenInquiry: _onOp
                 const isActive = idx === activeIndex;
 
                 return (
-                  <div
+                  <button
                     key={adv.number}
+                    type="button"
                     onClick={() => handleItemClick(idx)}
-                    className="relative cursor-pointer py-4 sm:py-5 group transition-colors"
+                    aria-expanded={isActive}
+                    aria-controls={`whyus-panel-${idx}`}
+                    className="relative text-left w-full cursor-pointer py-4 sm:py-5 group transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E2E2E]/40"
                   >
                     {/* Base static hairline divider on top */}
                     <div className="absolute top-0 left-0 right-0 h-[1px] bg-[#E5E5E5]" />
@@ -203,6 +208,8 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ onOpenInquiry: _onOp
 
                     {/* Advantage Body (Expands when active) */}
                     <div
+                      id={`whyus-panel-${idx}`}
+                      aria-hidden={!isActive}
                       className={`overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                         isActive ? 'max-h-40 opacity-100 mt-3 sm:mt-4 pl-8 sm:pl-10' : 'max-h-0 opacity-0 mt-0 pl-8 sm:pl-10'
                       }`}
@@ -211,7 +218,7 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ onOpenInquiry: _onOp
                         {adv.description}
                       </p>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
 

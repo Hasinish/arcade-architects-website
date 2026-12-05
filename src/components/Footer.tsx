@@ -52,16 +52,17 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
               </h2>
 
               <button
+                type="button"
                 onClick={handleContactClick}
                 className="bloom-btn-wrap bloom-btn-white"
                 aria-label="Get personal offer"
               >
-                <div className="btn-text-track">
-                  <div className="btn-text-inner">
+                <span className="btn-text-track">
+                  <span className="btn-text-inner">
                     <span className="btn-label">Get personal offer</span>
-                    <span className="btn-label">Get personal offer</span>
-                  </div>
-                </div>
+                    <span className="btn-label" aria-hidden="true">Get personal offer</span>
+                  </span>
+                </span>
               </button>
             </div>
 
@@ -78,9 +79,15 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
                       <Link
                         to="/#services"
                         onClick={(e) => {
-                          e.preventDefault();
-                          sessionStorage.setItem('arcade_scroll_target', 'services');
-                          navigateWithCurtain('/#services');
+                          if (!e.metaKey && !e.ctrlKey) {
+                            e.preventDefault();
+                            try {
+                              sessionStorage.setItem('arcade_scroll_target', 'services');
+                            } catch {
+                              // ignore storage restrictions
+                            }
+                            navigateWithCurtain('/#services');
+                          }
                         }}
                         className="text-white/75 hover:text-white transition-colors block leading-snug"
                       >
@@ -107,9 +114,15 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
                       <Link
                         to={`/#${item.hash}`}
                         onClick={(e) => {
-                          e.preventDefault();
-                          sessionStorage.setItem('arcade_scroll_target', item.hash);
-                          navigateWithCurtain(`/#${item.hash}`);
+                          if (!e.metaKey && !e.ctrlKey) {
+                            e.preventDefault();
+                            try {
+                              sessionStorage.setItem('arcade_scroll_target', item.hash);
+                            } catch {
+                              // ignore storage restrictions
+                            }
+                            navigateWithCurtain(`/#${item.hash}`);
+                          }
                         }}
                         className="text-white/80 hover:text-white transition-colors"
                       >
@@ -119,8 +132,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
                   ))}
                   <li>
                     <button
+                      type="button"
                       onClick={handleContactClick}
-                      className="text-white/80 hover:text-white transition-colors text-left"
+                      className="text-white/80 hover:text-white transition-colors text-left focus:outline-none focus-visible:underline"
                     >
                       Contacts
                     </button>
@@ -147,7 +161,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
                     <a
                       href={studioContactConfig.whatsappUrl}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 text-white/80 hover:text-white transition-colors"
                     >
                       <MessageCircle className="w-3.5 h-3.5 shrink-0 text-white/50" />
@@ -169,7 +183,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
                   </li>
                   <li className="flex items-start gap-2 text-white/65">
                     <Clock className="w-3.5 h-3.5 shrink-0 mt-0.5 text-white/50" />
-                    <span>Sat – Thu, 10:00 AM – 7:00 PM</span>
+                    <span>{studioContactConfig.officeHours}</span>
                   </li>
                 </ul>
               </div>
@@ -185,7 +199,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
                       <a
                         href={social.url}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="text-white/80 hover:text-white transition-colors"
                       >
                         {social.label.split(' ')[0]}
@@ -194,8 +208,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
                   ))}
                   <li>
                     <button
+                      type="button"
                       onClick={handleContactClick}
-                      className="text-white/80 hover:text-white transition-colors text-left"
+                      className="text-white/80 hover:text-white transition-colors text-left focus:outline-none focus-visible:underline"
                     >
                       Schedule Consultation
                     </button>
