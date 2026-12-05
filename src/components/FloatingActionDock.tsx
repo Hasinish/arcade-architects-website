@@ -30,7 +30,7 @@ export const FloatingActionDock: React.FC = () => {
             className={`group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full ${glassPill}`}
             aria-label="Email Studio"
           >
-            <span className="text-[11px] uppercase tracking-[1.4px] font-medium text-white">
+            <span className="text-[11px] uppercase tracking-[1.4px] font-medium text-[#FBBF24]">
               Email
             </span>
             <Mail className="w-4 h-4 text-[#FBBF24]" />
@@ -45,7 +45,7 @@ export const FloatingActionDock: React.FC = () => {
             className={`group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full cursor-pointer ${glassPill}`}
             aria-label="Schedule Consultation"
           >
-            <span className="text-[11px] uppercase tracking-[1.4px] font-medium text-white">
+            <span className="text-[11px] uppercase tracking-[1.4px] font-medium text-[#60A5FA]">
               Book Call
             </span>
             <Calendar className="w-4 h-4 text-[#60A5FA]" />
