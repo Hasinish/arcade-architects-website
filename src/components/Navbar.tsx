@@ -357,7 +357,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
                     barRefs.current[idx] = el;
                   }}
                   style={{ transform: `scaleY(${defaultScale})`, transformOrigin: 'bottom' }}
-                  className="w-[2px] h-4 bg-current block rounded-full transition-transform duration-75 will-change-transform"
+                  className="w-[2px] h-4 bg-current block rounded-full will-change-transform"
                 />
               ))}
             </button>
