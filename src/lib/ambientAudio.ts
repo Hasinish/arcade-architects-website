@@ -74,9 +74,9 @@ class AmbientAudioEngine {
     lfoGain.connect(filter.frequency);
     lfo.start(now);
 
-    // Soft distant bird-chirp bus routed into analyser & master (whisper-quiet)
+    // Soft distant bird-chirp bus routed into analyser & master
     const chirpBus = ctx.createGain();
-    chirpBus.gain.setValueAtTime(0.22, now);
+    chirpBus.gain.setValueAtTime(0.65, now);
     const chirpFilter = ctx.createBiquadFilter();
     chirpFilter.type = 'lowpass';
     chirpFilter.frequency.setValueAtTime(3200, now);
@@ -144,7 +144,7 @@ class AmbientAudioEngine {
       osc.frequency.exponentialRampToValueAtTime(f0 * 0.98, start + dur);
 
       env.gain.setValueAtTime(0.0001, start);
-      env.gain.linearRampToValueAtTime(0.045, start + dur * 0.28);
+      env.gain.linearRampToValueAtTime(0.14, start + dur * 0.28);
       env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
 
       osc.connect(env);
