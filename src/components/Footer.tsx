@@ -68,7 +68,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
             {/* Right Column: 4 Editorial Columns (Width ~852px on 1440px) */}
             <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8">
               {/* Column 1: Services (Client Discipline Index) */}
-              <div className="space-y-4">
+              <div className="col-span-2 sm:col-span-1 order-1 sm:order-1 space-y-4">
                 <div className="text-xs font-medium uppercase tracking-wider text-[#898989]">
                   Services
                 </div>
@@ -92,7 +92,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
               </div>
 
               {/* Column 2: Navigate */}
-              <div className="space-y-4">
+              <div className="col-span-1 order-2 sm:order-2 space-y-4">
                 <div className="text-xs font-medium uppercase tracking-wider text-[#898989]">
                   Navigate
                 </div>
@@ -129,7 +129,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
               </div>
 
               {/* Column 3: Contacts & Hours */}
-              <div className="space-y-4">
+              <div className="col-span-2 sm:col-span-1 order-4 sm:order-3 space-y-4">
                 <div className="text-xs font-medium uppercase tracking-wider text-[#898989]">
                   Contacts
                 </div>
@@ -175,7 +175,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
               </div>
 
               {/* Column 4: Socials & Studio */}
-              <div className="space-y-4">
+              <div className="col-span-1 order-3 sm:order-4 space-y-4">
                 <div className="text-xs font-medium uppercase tracking-wider text-[#898989]">
                   Connect
                 </div>
