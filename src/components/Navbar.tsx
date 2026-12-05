@@ -357,7 +357,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
                 onClick={toggleMute}
                 aria-pressed={isMuted}
                 aria-label={isMuted ? 'Unmute background audio and music' : 'Mute background audio and music'}
-                className={`relative w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-current transition-opacity duration-200 ${
+                className={`relative -mr-[6px] sm:mr-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-current transition-opacity duration-200 ${
                   isMuted ? 'opacity-55 hover:opacity-85' : 'opacity-95 hover:opacity-100'
                 }`}
               >
