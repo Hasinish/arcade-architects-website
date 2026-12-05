@@ -51,6 +51,8 @@ export const Navbar: React.FC<NavbarProps> = () => {
   const [isMenuVisible, setIsMenuVisible] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [isOverHero, setIsOverHero] = useState<boolean>(true);
+  const [isNavHidden, setIsNavHidden] = useState<boolean>(false);
+  const lastScrollYRef = useRef<number>(0);
   const navigate = useNavigate();
   const location = useLocation();
   const { navigateWithCurtain, curtainPhase } = useCinematicNavigation();
@@ -108,16 +110,30 @@ export const Navbar: React.FC<NavbarProps> = () => {
   );
 
   useEffect(() => {
-    const updateOverHero = () => {
+    lastScrollYRef.current = window.scrollY;
+    setIsNavHidden(false);
+
+    const updateOnScroll = () => {
+      const y = window.scrollY;
       const onHome = location.pathname === '/';
-      setIsOverHero(onHome && window.scrollY < window.innerHeight * 0.9);
+      setIsOverHero(onHome && y < window.innerHeight * 0.9);
+
+      if (y <= 40) {
+        setIsNavHidden(false);
+      } else if (y - lastScrollYRef.current > 6) {
+        setIsNavHidden(true);
+      } else if (lastScrollYRef.current - y > 4) {
+        setIsNavHidden(false);
+      }
+      lastScrollYRef.current = y;
     };
-    updateOverHero();
-    window.addEventListener('scroll', updateOverHero, { passive: true });
-    window.addEventListener('resize', updateOverHero, { passive: true });
+
+    updateOnScroll();
+    window.addEventListener('scroll', updateOnScroll, { passive: true });
+    window.addEventListener('resize', updateOnScroll, { passive: true });
     return () => {
-      window.removeEventListener('scroll', updateOverHero);
-      window.removeEventListener('resize', updateOverHero);
+      window.removeEventListener('scroll', updateOnScroll);
+      window.removeEventListener('resize', updateOnScroll);
     };
   }, [location.pathname]);
 
@@ -226,20 +242,26 @@ export const Navbar: React.FC<NavbarProps> = () => {
     navigate(path);
   };
 
+  const navHidden = isNavHidden && !drawerOpen && !hideNavForIntro;
+
   return (
     <>
       {/* Refractive Liquid Glass Navbar Backdrop (flat top, rounded bottom-left & bottom-right) */}
       {!hideNavForIntro && !drawerOpen && (
         <div
           aria-hidden="true"
-          className="fixed top-0 left-0 right-0 z-[959] h-[60px] sm:h-[68px] md:h-[74px] rounded-t-none rounded-b-2xl sm:rounded-b-3xl bg-gradient-to-b from-white/25 via-white/10 to-black/15 backdrop-blur-xl backdrop-saturate-150 border-b border-x border-white/40 shadow-[inset_0_-1px_1px_rgba(255,255,255,0.55),0_8px_32px_rgba(0,0,0,0.12)] pointer-events-none"
+          className={`fixed top-0 left-0 right-0 z-[959] h-[60px] sm:h-[68px] md:h-[74px] rounded-t-none rounded-b-2xl sm:rounded-b-3xl bg-gradient-to-b from-white/25 via-white/10 to-black/15 backdrop-blur-xl backdrop-saturate-150 border-b border-x border-white/40 shadow-[inset_0_-1px_1px_rgba(255,255,255,0.55),0_8px_32px_rgba(0,0,0,0.12)] pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+            navHidden ? '-translate-y-full' : 'translate-y-0'
+          }`}
         />
       )}
 
       {/* Fixed Editorial Top Bar: Pure white over Hero/Menu, Exclusion-blended once scrolled onto light sections */}
       <header
         ref={headerRef}
-        className={`fixed top-0 left-0 right-0 z-[960] px-5 sm:px-8 md:px-10 pt-3.5 sm:pt-4 md:pt-5 pointer-events-none ${
+        className={`fixed top-0 left-0 right-0 z-[960] px-5 sm:px-8 md:px-10 pt-3.5 sm:pt-4 md:pt-5 pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          navHidden ? '-translate-y-full' : 'translate-y-0'
+        } ${
           drawerOpen || isOverHero ? 'text-white' : 'hero-negative-header'
         }`}
       >
