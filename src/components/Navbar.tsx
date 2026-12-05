@@ -61,8 +61,22 @@ export const Navbar: React.FC<NavbarProps> = () => {
   const { navigateWithCurtain, curtainPhase } = useCinematicNavigation();
   const { register, status: introStatus, shouldRunIntro, replayCount } = useIntro();
   const { isMuted, isPlaying, toggleMute } = useSound();
+  const [hasTapped, setHasTapped] = useState(false);
   const barRefs = useRef<Array<HTMLSpanElement | null>>([null, null, null, null]);
   const hideNavForIntro = shouldRunIntro && introStatus === 'pending' && location.pathname === '/';
+
+  useEffect(() => {
+    if (hasTapped) return;
+    if (shouldRunIntro && introStatus !== 'done') return;
+
+    const markTapped = () => setHasTapped(true);
+    window.addEventListener('pointerdown', markTapped, { once: true, passive: true });
+    window.addEventListener('keydown', markTapped, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', markTapped);
+      window.removeEventListener('keydown', markTapped);
+    };
+  }, [hasTapped, shouldRunIntro, introStatus]);
 
   // Dynamic background renders for Option 1 hover previews (preloads active section visuals)
   const hoverImages: Record<string, string> = {
@@ -348,9 +362,11 @@ export const Navbar: React.FC<NavbarProps> = () => {
           {/* Top-Right: Menu Trigger on top (mobile) + Sound Equalizer & Tap-for-Sound underneath on mobile / inline left on desktop */}
           <div className="pointer-events-auto flex flex-col-reverse items-end gap-2 sm:flex-row sm:items-center sm:gap-3 z-[960]">
             <div className="flex items-center gap-2 sm:gap-3">
-              {!isMuted && !isPlaying && !hideNavForIntro && !drawerOpen && introStatus === 'done' && (
+              {!isMuted && !isPlaying && !hasTapped && !drawerOpen && (
                 <button
                   type="button"
+                  data-nav-item
+                  style={hideNavForIntro ? { visibility: 'hidden' } : undefined}
                   onClick={toggleMute}
                   className="inline-flex items-center text-[8.5px] sm:text-[10.5px] font-semibold tracking-[0.12em] sm:tracking-[0.14em] uppercase cursor-pointer animate-pulse whitespace-nowrap"
                 >
