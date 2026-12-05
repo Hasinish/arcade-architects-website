@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 import { useLocation } from 'react-router-dom';
 import { gsap, setupGsap } from '../lib/gsap';
+import { ambientAudio } from '../lib/ambientAudio';
 
 export type IntroLabels = { reveal: string };
 export type IntroBuilder = (tl: gsap.core.Timeline, labels: IntroLabels) => void;
@@ -230,6 +231,7 @@ export const IntroProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, []);
 
   const startHeroVideo = useCallback(() => {
+    ambientAudio.startIfUnmuted();
     const video = heroStageRef.current?.video;
     if (!video) return;
     if (video.paused) {

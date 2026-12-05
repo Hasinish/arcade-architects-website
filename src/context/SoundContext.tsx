@@ -17,6 +17,7 @@ export const SoundProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setIsMuted((prev) => {
       const next = !prev;
       isMutedRef.current = next;
+      ambientAudio.setMuted(next);
       if (next) {
         ambientAudio.stop();
       } else {
@@ -32,9 +33,6 @@ export const SoundProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       if (!isMutedRef.current) {
         ambientAudio.start();
       }
-      window.removeEventListener('click', unlockOnGesture);
-      window.removeEventListener('touchend', unlockOnGesture);
-      window.removeEventListener('keydown', unlockOnGesture);
     };
 
     window.addEventListener('click', unlockOnGesture, { passive: true });

@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { EASE, gsap, setupGsap, useGSAP } from '../lib/gsap';
 import { useIntro } from '../context/IntroContext';
+import { ambientAudio } from '../lib/ambientAudio';
 
 /**
  * Six supporting Arcade Architects visuals flanking the live Hero video center stage.
@@ -169,6 +170,7 @@ export const Preloader: React.FC<PreloaderProps> = ({
           document.fonts.ready,
           waitForUrl('/assets/hero-poster.jpg', 15000),
           waitForHeroVideoFrame(3500),
+          ambientAudio.preload(8000),
           ...otherImgs.map((img) => waitForImage(img, 15000)),
         ];
 

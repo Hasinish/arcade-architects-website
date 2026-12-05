@@ -12,7 +12,51 @@ class AmbientAudioEngine {
   private chirpTimer: ReturnType<typeof setTimeout> | null = null;
   private chirpGain: GainNode | null = null;
   private trackEl: HTMLAudioElement | null = null;
+  private isMuted = false;
   private nodes: Array<{ stop?: () => void; disconnect: () => void }> = [];
+
+  setMuted(muted: boolean) {
+    this.isMuted = muted;
+  }
+
+  /** Preload /assets/ambient.mp3 during Preloader so it starts instantly at Hero reveal. */
+  preload(timeoutMs = 8000): Promise<void> {
+    if (typeof window === 'undefined') return Promise.resolve();
+    if (!this.trackEl) {
+      const track = new Audio('/assets/ambient.mp3');
+      track.loop = true;
+      track.preload = 'auto';
+      track.volume = 0.28;
+      this.trackEl = track;
+    }
+
+    const track = this.trackEl;
+    if (track.readyState >= 3) return Promise.resolve();
+
+    return new Promise<void>((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        track.removeEventListener('canplay', done);
+        track.removeEventListener('canplaythrough', done);
+        track.removeEventListener('error', done);
+        resolve();
+      };
+      const timer = setTimeout(done, timeoutMs);
+      track.addEventListener('canplay', done, { once: true });
+      track.addEventListener('canplaythrough', done, { once: true });
+      track.addEventListener('error', done, { once: true });
+      track.load();
+    });
+  }
+
+  startIfUnmuted() {
+    if (!this.isMuted) {
+      this.start();
+    }
+  }
 
   start() {
     if (typeof window === 'undefined') return;
@@ -72,8 +116,8 @@ class AmbientAudioEngine {
     chirpFilter.connect(analyser);
     this.chirpGain = chirpBus;
 
-    // Play /assets/ambient.mp3 directly via HTMLAudioElement (avoids MediaElementSource CORS/silent-zero bugs)
-    const track = new Audio('/assets/ambient.mp3');
+    // Reuse preloaded /assets/ambient.mp3 element if available
+    const track = this.trackEl ?? new Audio('/assets/ambient.mp3');
     track.loop = true;
     track.preload = 'auto';
     track.volume = 0.28;
