@@ -3,6 +3,7 @@ import { ambientAudio } from '../lib/ambientAudio';
 
 interface SoundContextValue {
   isMuted: boolean;
+  isPlaying: boolean;
   toggleMute: () => void;
 }
 
@@ -10,10 +11,24 @@ const SoundContext = createContext<SoundContextValue | null>(null);
 
 export const SoundProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [isMuted, setIsMuted] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(() => ambientAudio.getIsPlaying());
   const isMutedRef = useRef(false);
   isMutedRef.current = isMuted;
 
+  useEffect(() => {
+    return ambientAudio.subscribe(() => {
+      setIsPlaying(ambientAudio.getIsPlaying());
+    });
+  }, []);
+
   const toggleMute = useCallback(() => {
+    // If browser blocked autoplay and audio hasn't started yet, first tap starts music instead of muting!
+    if (!isMutedRef.current && !ambientAudio.getIsPlaying()) {
+      ambientAudio.setMuted(false);
+      void ambientAudio.start();
+      return;
+    }
+
     setIsMuted((prev) => {
       const next = !prev;
       isMutedRef.current = next;
@@ -21,7 +36,7 @@ export const SoundProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       if (next) {
         ambientAudio.stop();
       } else {
-        ambientAudio.start();
+        void ambientAudio.start();
       }
       return next;
     });
@@ -52,7 +67,7 @@ export const SoundProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, []);
 
   return (
-    <SoundContext.Provider value={{ isMuted, toggleMute }}>
+    <SoundContext.Provider value={{ isMuted, isPlaying, toggleMute }}>
       {children}
     </SoundContext.Provider>
   );

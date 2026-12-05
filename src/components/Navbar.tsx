@@ -60,7 +60,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
   const location = useLocation();
   const { navigateWithCurtain, curtainPhase } = useCinematicNavigation();
   const { register, status: introStatus, shouldRunIntro, replayCount } = useIntro();
-  const { isMuted, toggleMute } = useSound();
+  const { isMuted, isPlaying, toggleMute } = useSound();
   const barRefs = useRef<Array<HTMLSpanElement | null>>([null, null, null, null]);
   const hideNavForIntro = shouldRunIntro && introStatus === 'pending' && location.pathname === '/';
 
@@ -337,8 +337,18 @@ export const Navbar: React.FC<NavbarProps> = () => {
             </span>
           </Link>
 
-          {/* Top-Right: 4-Bar Audio Visualizer Toggle + Minimal Menu Trigger */}
-          <div className="pointer-events-auto flex items-center gap-3 sm:gap-4 z-[960]">
+          {/* Top-Right: Tap-for-Sound Hint (until unlocked) + 4-Bar Audio Visualizer + Minimal Menu Trigger */}
+          <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3.5 z-[960]">
+            {!isMuted && !isPlaying && !hideNavForIntro && !drawerOpen && (
+              <button
+                type="button"
+                onClick={toggleMute}
+                className="hidden sm:inline-flex items-center text-[9.5px] font-semibold tracking-[0.16em] uppercase opacity-75 hover:opacity-100 transition-opacity cursor-pointer animate-pulse"
+              >
+                Tap for sound
+              </button>
+            )}
+
             <button
               type="button"
               data-nav-item

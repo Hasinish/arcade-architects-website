@@ -7,6 +7,20 @@ class AmbientAudioEngine {
   private trackEl: HTMLAudioElement | null = null;
   private isPlaying = false;
   private isMuted = false;
+  private listeners = new Set<() => void>();
+
+  subscribe(fn: () => void): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  private notify() {
+    this.listeners.forEach((fn) => fn());
+  }
+
+  getIsPlaying(): boolean {
+    return this.isPlaying;
+  }
 
   setMuted(muted: boolean) {
     this.isMuted = muted;
@@ -60,15 +74,20 @@ class AmbientAudioEngine {
     if (this.trackEl) {
       this.trackEl.volume = MUSIC_VOLUME;
       if (!this.trackEl.paused) {
-        this.isPlaying = true;
+        if (!this.isPlaying) {
+          this.isPlaying = true;
+          this.notify();
+        }
         return true;
       }
       try {
         await this.trackEl.play();
         this.isPlaying = true;
+        this.notify();
         return true;
       } catch {
         this.isPlaying = false;
+        this.notify();
         return false;
       }
     }
@@ -79,7 +98,10 @@ class AmbientAudioEngine {
     if (this.trackEl && !this.trackEl.paused) {
       this.trackEl.pause();
     }
-    this.isPlaying = false;
+    if (this.isPlaying) {
+      this.isPlaying = false;
+      this.notify();
+    }
   }
 
   /** Returns normalized [0.26..1] levels for the 4 Navbar visualizer bars while audio is active. */
