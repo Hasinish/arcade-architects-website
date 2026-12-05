@@ -43,21 +43,9 @@ export const studioContactConfig: ContactConfig = {
   consultationStatus: 'Strategy sessions scheduled upon project briefing review',
   socials: [
     {
-      label: 'Instagram (Art & Renders)',
-      url: 'https://instagram.com/the_47_gallery',
-      handle: '@the_47_gallery',
-      isExternal: true,
-    },
-    {
-      label: 'Telegram Business',
-      url: 'https://t.me/hasin_business_bot',
-      handle: '@hasin_business_bot',
-      isExternal: true,
-    },
-    {
-      label: 'Client Portfolio & Orders',
-      url: 'https://www.fiverr.com/hasinish',
-      handle: '@hasinish',
+      label: 'Facebook',
+      url: 'https://www.facebook.com/profile.php?id=61558662402007',
+      handle: 'Arcade Architects',
       isExternal: true,
     },
   ],
