@@ -1,12 +1,10 @@
-const MUSIC_VOLUME = 0.28; // 28%
-const BIRD_VOLUME = 0.14;  // 14%
+const MUSIC_VOLUME = 0.4; // 40%
 
 /**
- * Ambient audio controller: preloads & plays /assets/ambient.mp3 (28%) + /assets/bird.mp3 (14%).
+ * Ambient audio controller: preloads & plays /assets/ambient.mp3 (40%).
  */
 class AmbientAudioEngine {
   private trackEl: HTMLAudioElement | null = null;
-  private birdEl: HTMLAudioElement | null = null;
   private isPlaying = false;
   private isMuted = false;
 
@@ -14,7 +12,7 @@ class AmbientAudioEngine {
     this.isMuted = muted;
   }
 
-  private ensureElements() {
+  private ensureTrack() {
     if (typeof window === 'undefined') return;
     if (!this.trackEl) {
       const track = new Audio('/assets/ambient.mp3');
@@ -23,16 +21,12 @@ class AmbientAudioEngine {
       track.volume = MUSIC_VOLUME;
       this.trackEl = track;
     }
-    if (!this.birdEl) {
-      const bird = new Audio('/assets/bird.mp3');
-      bird.loop = true;
-      bird.preload = 'auto';
-      bird.volume = BIRD_VOLUME;
-      this.birdEl = bird;
-    }
   }
 
-  private preloadEl(el: HTMLAudioElement | null, timeoutMs: number): Promise<void> {
+  /** Preload /assets/ambient.mp3 during Preloader. */
+  preload(timeoutMs = 8000): Promise<void> {
+    this.ensureTrack();
+    const el = this.trackEl;
     if (!el || el.readyState >= 3) return Promise.resolve();
     return new Promise<void>((resolve) => {
       let settled = false;
@@ -53,15 +47,6 @@ class AmbientAudioEngine {
     });
   }
 
-  /** Preload both /assets/ambient.mp3 and /assets/bird.mp3 during Preloader. */
-  preload(timeoutMs = 8000): Promise<void> {
-    this.ensureElements();
-    return Promise.all([
-      this.preloadEl(this.trackEl, timeoutMs),
-      this.preloadEl(this.birdEl, timeoutMs),
-    ]).then(() => undefined);
-  }
-
   startIfUnmuted() {
     if (!this.isMuted) {
       this.start();
@@ -70,18 +55,12 @@ class AmbientAudioEngine {
 
   start() {
     if (typeof window === 'undefined') return;
-    this.ensureElements();
+    this.ensureTrack();
 
     if (this.trackEl) {
       this.trackEl.volume = MUSIC_VOLUME;
       if (this.trackEl.paused) {
         void this.trackEl.play().catch(() => {});
-      }
-    }
-    if (this.birdEl) {
-      this.birdEl.volume = BIRD_VOLUME;
-      if (this.birdEl.paused) {
-        void this.birdEl.play().catch(() => {});
       }
     }
     this.isPlaying = true;
@@ -90,9 +69,6 @@ class AmbientAudioEngine {
   stop() {
     if (this.trackEl && !this.trackEl.paused) {
       this.trackEl.pause();
-    }
-    if (this.birdEl && !this.birdEl.paused) {
-      this.birdEl.pause();
     }
     this.isPlaying = false;
   }
