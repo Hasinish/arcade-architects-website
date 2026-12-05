@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useCinematicNavigation } from '../context/PageTransitionContext';
+import { useIntro } from '../context/IntroContext';
 import { Hero } from '../components/Hero';
 import { Preloader } from '../components/Preloader';
 import { PortfolioSection } from '../components/PortfolioSection';
@@ -13,10 +14,13 @@ import { Footer } from '../components/Footer';
 
 export const HomePage: React.FC = () => {
   const { navigateWithCurtain } = useCinematicNavigation();
+  const { status: introStatus, shouldRunIntro } = useIntro();
   const location = useLocation();
 
   // Handle smooth scroll to target section when arriving from cross-page anchor click
   useEffect(() => {
+    if (shouldRunIntro && introStatus !== 'done') return;
+
     const targetHash = sessionStorage.getItem('arcade_scroll_target') || location.hash.replace('#', '');
     if (targetHash) {
       sessionStorage.removeItem('arcade_scroll_target');
@@ -24,17 +28,18 @@ export const HomePage: React.FC = () => {
         const el = document.getElementById(targetHash);
         if (el) {
           const lenis = (window as any).lenis;
-          if (lenis) {
+          const menuOpen = Boolean(document.querySelector('[data-navbar-menu]'));
+          if (lenis && !menuOpen) {
             lenis.start();
             lenis.scrollTo(el, { offset: 0, duration: 1.2 });
-          } else {
+          } else if (!menuOpen) {
             el.scrollIntoView({ behavior: 'smooth' });
           }
         }
       }, 700);
       return () => clearTimeout(timer);
     }
-  }, [location.pathname, location.hash]);
+  }, [location.hash, shouldRunIntro, introStatus]);
 
   const handleGoToContacts = () => {
     navigateWithCurtain('/contacts');

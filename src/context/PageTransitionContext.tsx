@@ -34,9 +34,37 @@ export const PageTransitionProvider: React.FC<{ children: React.ReactNode }> = (
     return () => mediaQuery.removeEventListener('change', handler);
   }, []);
 
+  const curtainPhaseRef = useRef<CurtainPhase>('idle');
+  curtainPhaseRef.current = curtainPhase;
+  const targetPathRef = useRef<string | null>(null);
+  targetPathRef.current = targetPath;
+
   const navigateWithCurtain = useCallback(
     (to: string) => {
-      // If already at target path, simply scroll to top
+      if (curtainPhaseRef.current !== 'idle') return;
+
+      // Same-page anchor navigation on `/` (e.g. clicking Footer `/#services` while on `/`)
+      if (to.startsWith('/#') && location.pathname === '/') {
+        const hashId = to.slice(2);
+        try {
+          sessionStorage.removeItem('arcade_scroll_target');
+        } catch {
+          // ignore
+        }
+        const el = document.getElementById(hashId);
+        const lenis = (window as any).lenis;
+        if (el) {
+          if (lenis) {
+            lenis.start();
+            lenis.scrollTo(el, { offset: 0, duration: 1.1 });
+          } else {
+            el.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+        return;
+      }
+
+      // If already at exact target path, simply scroll to top
       if (location.pathname === to) {
         const lenis = (window as any).lenis;
         if (lenis) lenis.scrollTo(0);
@@ -48,12 +76,16 @@ export const PageTransitionProvider: React.FC<{ children: React.ReactNode }> = (
       if (prefersReducedMotion) {
         const lenis = (window as any).lenis;
         if (lenis) lenis.stop();
-        window.scrollTo(0, 0);
         navigate(to);
-        if (lenis) {
-          lenis.scrollTo(0, { immediate: true });
-          lenis.start();
-        }
+        requestAnimationFrame(() => {
+          window.scrollTo(0, 0);
+          if (lenis) {
+            lenis.scrollTo(0, { immediate: true });
+            if (!document.querySelector('[data-preloader]')) {
+              lenis.start();
+            }
+          }
+        });
         return;
       }
 
@@ -69,11 +101,6 @@ export const PageTransitionProvider: React.FC<{ children: React.ReactNode }> = (
     },
     [location.pathname, navigate, prefersReducedMotion]
   );
-
-  const curtainPhaseRef = useRef<CurtainPhase>('idle');
-  curtainPhaseRef.current = curtainPhase;
-  const targetPathRef = useRef<string | null>(null);
-  targetPathRef.current = targetPath;
 
   // Handle phase transitions
   const handleCoverComplete = useCallback(() => {
@@ -102,9 +129,11 @@ export const PageTransitionProvider: React.FC<{ children: React.ReactNode }> = (
       setCurtainPhase('idle');
       setTargetPath(null);
 
-      // Resume Lenis smooth scroll
+      // Resume Lenis smooth scroll only if Preloader & Menu are not holding the scroll lock
       const lenis = (window as any).lenis;
-      if (lenis) {
+      const menuOpen = Boolean(document.querySelector('[data-navbar-menu]'));
+      const preloaderActive = Boolean(document.querySelector('[data-preloader]'));
+      if (lenis && !menuOpen && !preloaderActive) {
         lenis.start();
       }
     }

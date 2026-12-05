@@ -297,39 +297,53 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
         }
       }
 
-      animationFrameId.current = requestAnimationFrame(loop);
+      if (isVisibleRef.current) {
+        animationFrameId.current = requestAnimationFrame(loop);
+      } else {
+        animationFrameId.current = null;
+      }
     };
 
-    animationFrameId.current = requestAnimationFrame(loop);
+    const startLoop = () => {
+      if (isRunning && animationFrameId.current === null) {
+        lastTimeRef.current = performance.now();
+        animationFrameId.current = requestAnimationFrame(loop);
+      }
+    };
+
+    if (isVisibleRef.current) {
+      animationFrameId.current = requestAnimationFrame(loop);
+    }
+
+    const target = sectionRef.current;
+    const observer = target
+      ? new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              isVisibleRef.current = entry.isIntersecting;
+              if (entry.isIntersecting) {
+                startLoop();
+              } else if (animationFrameId.current !== null) {
+                cancelAnimationFrame(animationFrameId.current);
+                animationFrameId.current = null;
+              }
+            });
+          },
+          { rootMargin: '100px 0px 100px 0px', threshold: 0 }
+        )
+      : null;
+
+    if (observer && target) observer.observe(target);
 
     return () => {
       isRunning = false;
-      if (animationFrameId.current) {
+      observer?.disconnect();
+      if (animationFrameId.current !== null) {
         cancelAnimationFrame(animationFrameId.current);
+        animationFrameId.current = null;
       }
     };
   }, [total]);
-
-  // IntersectionObserver to pause loop when gallery is offscreen (Conserves battery & GPU resources)
-  useEffect(() => {
-    const target = sectionRef.current;
-    if (!target) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          isVisibleRef.current = entry.isIntersecting;
-          if (entry.isIntersecting) {
-            lastTimeRef.current = performance.now();
-          }
-        });
-      },
-      { rootMargin: '100px 0px 100px 0px', threshold: 0 }
-    );
-
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, []);
 
   // Interactive Pointer / Drag Handlers
   const handlePointerDown = (e: React.PointerEvent) => {
@@ -492,29 +506,6 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [startTweenDelta]);
 
-  // Click on individual image tile: centers that image or triggers inquiry if already centered
-  const handleTileClick = (item: (typeof displayItems)[0]) => {
-    if (hasMovedRef.current) return; // Ignore clicks if user was actively dragging
-
-    const { itemWidth, gap } = metricsRef.current;
-    const step = itemWidth + gap;
-    const cycleWidth = total * step;
-    const screenCenterX = window.innerWidth / 2;
-
-    if (item.serviceIndex === activeIndexRef.current) {
-      // Already centered: trigger inquiry
-      onOpenInquiry(item.title);
-    } else {
-      // Shortest modular angular distance to center
-      const itemCurrentScreenCenter = currentXRef.current + item.globalIndex * step + itemWidth / 2;
-      let delta = (itemCurrentScreenCenter - screenCenterX) % cycleWidth;
-      if (delta > cycleWidth / 2) delta -= cycleWidth;
-      if (delta < -cycleWidth / 2) delta += cycleWidth;
-
-      startTweenDelta(-delta, 440);
-    }
-  };
-
   const activeService = services[activeSlideIndex] || services[0];
 
   return (
@@ -536,11 +527,15 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
       {/* Horizontal Draggable Infinite Filmstrip Stage */}
       <div
         data-cursor="drag"
-        onMouseEnter={() => {
-          isHoveredRef.current = true;
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') {
+            isHoveredRef.current = true;
+          }
         }}
-        onMouseLeave={() => {
-          isHoveredRef.current = false;
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse') {
+            isHoveredRef.current = false;
+          }
         }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -557,7 +552,6 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onOpenInquiry 
           {displayItems.map((item) => (
             <div
               key={`service-tile-${item.globalIndex}`}
-              onClick={() => handleTileClick(item)}
               className="flex-none w-[280px] h-[210px] md:w-[380px] md:h-[285px] lg:w-[500px] lg:h-[375px] rounded-none overflow-hidden relative bg-[#141414] select-none group"
             >
               {/* Architectural subtle skeleton placeholder */}

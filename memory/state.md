@@ -241,9 +241,13 @@
 
 ## Last Session (Convo 623208e2-820a-4eb8-a6d6-a0f80bf54fae)
 - Fixed slow-network black images/video bug in `Preloader.tsx`, `IntroContext.tsx`, and `Hero.tsx` (real 0-100 download/decode progress before loader exits & Hero reveal plays, 30s slow-network cap, `hero-poster.jpg` video poster).
-- Added client-requested Footer Services discipline index, Studio Hours, and verified client contact details (`+880 1673-641140`, WhatsApp `https://wa.me/8801673641140`, `a.architects21@gmail.com`) across `src/config/contact.ts`, `src/components/Footer.tsx`, and `src/components/FloatingActionDock.tsx`.
-- Built sleek Swiss monochrome `FloatingActionDock.tsx` (bottom-right collapsible `+` dock with Email, Book Call, and Direct Chat, hidden during preloader intro) and mounted in `src/App.tsx`.
-- Verified `npm run build` (`tsc -b && vite build`) passes cleanly in 1.58s.
+- Added client-requested Footer Services discipline index, Studio Hours, mobile Footer grid reorder, and verified client contact details (`+880 1673-641140`, WhatsApp, `a.architects21@gmail.com`, Mohakhali DOHS address, Facebook) across `contact.ts`, `Footer.tsx`, `Navbar.tsx`, `ContactsPage.tsx`, and `FloatingActionDock.tsx` (smoked glass + colored icons), scrubbing all personal links.
+- Wired Web3Forms email dispatch (`ContactsPage.tsx` + `VITE_WEB3FORMS_ACCESS_KEY`) and backed up `.env` via `git-crypt` to `my-project-secrets`.
+- Completed 3-agent full codebase audit & fixed all 10 high/medium issues:
+  - Guarded `urlForImage` against empty/draft Sanity images (`sanity.ts`, `useProjects.ts`); fixed `index.html` `og:image`/`twitter:image` to full encoded URLs; deleted `New Microsoft Word Document.docx` from `public/`.
+  - Fixed Lenis `useLayoutEffect` init order (`App.tsx`), same-hash Footer/curtain scroll (`PageTransitionContext.tsx`, `HomePage.tsx`), `POP` Back/Forward scroll restoration (`ScrollToTop.tsx`), direct `/#hash` Preloader skip (`IntroContext.tsx`), Navbar `overflow: hidden` drawer lock & logo curtain (`Navbar.tsx`), and Preloader tween cleanup (`Preloader.tsx`).
+  - Fixed `ProjectDetailPage.tsx` (1-2 project Next Projects edge cases, empty specs/gallery, 404 fallback), `ContactsPage.tsx` (12s AbortController timeout & safe JSON parse), `ServicesSection.tsx` (removed duplicate tap/click, offscreen rAF pause, mouse-only hover), and rAF-throttled scroll handlers (`WhyUsSection.tsx`, `AboutSection.tsx`, `CTASection.tsx`).
+- Verified `npm run build` (`tsc -b && vite build`) passes cleanly in 1.97s.
 
 ## Current Blockers & Notes
 - **LIVE IN PRODUCTION**:

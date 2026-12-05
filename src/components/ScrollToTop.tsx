@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigationType } from 'react-router-dom';
 
 export const ScrollToTop = () => {
   const { pathname, hash } = useLocation();
+  const navType = useNavigationType();
 
   useEffect(() => {
-    // If navigating to a specific anchor/hash, don't clobber scroll to 0
+    // Preserve browser scroll restoration on Back/Forward (POP) or explicit hash/anchor targets
     const hasScrollTarget = Boolean(sessionStorage.getItem('arcade_scroll_target') || hash);
-    if (hasScrollTarget) {
+    if (navType === 'POP' || hasScrollTarget) {
       return;
     }
 

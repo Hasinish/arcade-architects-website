@@ -95,10 +95,11 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ onOpenInquiry: _onOp
       }
     };
 
+    let rafId = 0;
     const onScroll = () => {
       if (!isTicking) {
         isTicking = true;
-        requestAnimationFrame(() => {
+        rafId = requestAnimationFrame(() => {
           updateStrokes();
           isTicking = false;
         });
@@ -114,6 +115,7 @@ export const WhyUsSection: React.FC<WhyUsSectionProps> = ({ onOpenInquiry: _onOp
     updateStrokes();
 
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       if (lenis) {
         lenis.off('scroll', onScroll);
       }

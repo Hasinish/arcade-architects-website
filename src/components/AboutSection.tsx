@@ -17,9 +17,11 @@ export const AboutSection: React.FC = () => {
     { value: '2', label: 'Team Members' },
   ];
 
-  // Continuous scroll scrubbing for word illumination
+  // Continuous scroll scrubbing for word illumination (rAF-throttled)
   useEffect(() => {
-    const handleScroll = () => {
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
       if (!textRef.current) return;
       const rect = textRef.current.getBoundingClientRect();
       const windowHeight = window.innerHeight;
@@ -32,9 +34,18 @@ export const AboutSection: React.FC = () => {
       setScrollProgress(clamped);
     };
 
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(update);
+      }
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    update();
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   return (

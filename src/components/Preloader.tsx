@@ -127,6 +127,7 @@ export const Preloader: React.FC<PreloaderProps> = ({
 
       let cancelled = false;
       let ctx: gsap.Context | undefined;
+      const preTweens: gsap.core.Tween[] = [];
 
       const others = gsap.utils.toArray<HTMLElement>('[data-frame]', el);
       const otherImgs = others.map((f) => f.querySelector('img') as HTMLImageElement);
@@ -146,7 +147,7 @@ export const Preloader: React.FC<PreloaderProps> = ({
               resolve();
               return;
             }
-            gsap.to(progressState, {
+            const tw = gsap.to(progressState, {
               value: target,
               duration,
               ease: 'power2.out',
@@ -156,6 +157,7 @@ export const Preloader: React.FC<PreloaderProps> = ({
               },
               onComplete: resolve,
             });
+            preTweens.push(tw);
           });
 
         const assetTasks: Promise<unknown>[] = [
@@ -187,7 +189,7 @@ export const Preloader: React.FC<PreloaderProps> = ({
 
         // Brief beat at 100, then dismiss the counter before the hero reveal choreography
         await new Promise<void>((resolve) => {
-          gsap.to(counterWrap, {
+          const tw = gsap.to(counterWrap, {
             yPercent: -120,
             autoAlpha: 0,
             duration: 0.45,
@@ -195,6 +197,7 @@ export const Preloader: React.FC<PreloaderProps> = ({
             ease: 'power3.in',
             onComplete: resolve,
           });
+          preTweens.push(tw);
         });
         if (cancelled) return;
 
@@ -359,6 +362,7 @@ export const Preloader: React.FC<PreloaderProps> = ({
       return () => {
         cancelled = true;
         html.style.overflow = prevOverflow;
+        preTweens.forEach((tw) => tw.kill());
         ctx?.revert();
       };
     },

@@ -54,7 +54,7 @@ function mapSanityProject(doc: SanityProjectDoc): Project {
     location: doc.location || '',
     year: doc.year || '',
     coverImage: coverUrl || galleryUrls[0] || '',
-    gallery: galleryUrls.length > 0 ? galleryUrls : coverUrl ? [coverUrl] : [],
+    gallery: galleryUrls,
     description: doc.description || '',
     scope: Array.isArray(doc.scope) ? doc.scope : [],
     specs: {

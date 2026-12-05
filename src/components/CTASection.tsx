@@ -10,21 +10,31 @@ export const CTASection: React.FC<CTASectionProps> = ({ onOpenInquiry, onOpenSch
   const [parallaxY, setParallaxY] = useState(0);
 
   useEffect(() => {
-    const handleScroll = () => {
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
       if (!sectionRef.current) return;
       const rect = sectionRef.current.getBoundingClientRect();
       const windowHeight = window.innerHeight;
-      
-      // Calculate scroll progress through section
+
       if (rect.top < windowHeight && rect.bottom > 0) {
         const delta = (rect.top - windowHeight * 0.5) * 0.2;
         setParallaxY(delta);
       }
     };
 
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(update);
+      }
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    update();
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   return (

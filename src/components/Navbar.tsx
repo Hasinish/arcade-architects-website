@@ -174,15 +174,26 @@ export const Navbar: React.FC<NavbarProps> = () => {
     };
   }, [drawerOpen]);
 
-  // Control Lenis smooth scroll when drawer toggles: only start if curtain is idle AND intro finished
+  // Control Lenis & document overflow scroll lock when drawer toggles
   useEffect(() => {
+    const html = document.documentElement;
     const lenis = (window as any).lenis;
-    if (!lenis) return;
     if (drawerOpen) {
-      lenis.stop();
-    } else if (curtainPhase === 'idle' && introStatus === 'done') {
-      lenis.start();
+      html.style.overflow = 'hidden';
+      lenis?.stop();
+    } else {
+      if (introStatus === 'done') {
+        html.style.overflow = '';
+      }
+      if (lenis && curtainPhase === 'idle' && introStatus === 'done') {
+        lenis.start();
+      }
     }
+    return () => {
+      if (introStatus === 'done') {
+        html.style.overflow = '';
+      }
+    };
   }, [drawerOpen, curtainPhase, introStatus]);
 
   const handleNavClick = (path: string) => {
@@ -274,8 +285,9 @@ export const Navbar: React.FC<NavbarProps> = () => {
             data-nav-logo
             style={hideNavForIntro ? { visibility: 'hidden' } : undefined}
             onClick={(e) => {
-              if (window.location.pathname === '/contacts') {
+              if (!e.metaKey && !e.ctrlKey) {
                 e.preventDefault();
+                setDrawerOpen(false);
                 navigateWithCurtain('/');
               }
             }}

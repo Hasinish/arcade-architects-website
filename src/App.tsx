@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useLayoutEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
@@ -14,8 +14,8 @@ import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { ContactsPage } from './pages/ContactsPage';
 
 export const App: React.FC = () => {
-  // Initialize Lenis for smooth scrolling with subtle stopping inertia
-  useEffect(() => {
+  // Initialize Lenis in useLayoutEffect so window.lenis is ready before child useEffect hooks
+  useLayoutEffect(() => {
     const lenis = new Lenis({
       duration: 1.25,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Exponential deceleration curve for subtle inertial glide

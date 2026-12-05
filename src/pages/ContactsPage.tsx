@@ -35,10 +35,14 @@ export const ContactsPage: React.FC = () => {
     setSubmitState('submitting');
     setErrorMsg('');
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
+
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           access_key: WEB3FORMS_KEY,
           subject: `Arcade Architects Inquiry: ${formData.subject} — ${formData.name}`,
@@ -51,14 +55,26 @@ export const ContactsPage: React.FC = () => {
           message: formData.message,
         }),
       });
-      const json = (await res.json()) as { success?: boolean; message?: string };
+      const rawText = await res.text();
+      let json: { success?: boolean; message?: string } = {};
+      try {
+        json = JSON.parse(rawText);
+      } catch {
+        throw new Error('Mail service temporarily unavailable. Please use direct email or WhatsApp below.');
+      }
       if (!res.ok || !json.success) {
         throw new Error(json.message || 'Unable to dispatch inquiry.');
       }
       setSubmitState('sent');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Network error while sending inquiry.');
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setErrorMsg('Request timed out. Please try again or reach us via WhatsApp / direct email.');
+      } else {
+        setErrorMsg(err instanceof Error ? err.message : 'Network error while sending inquiry.');
+      }
       setSubmitState('error');
+    } finally {
+      clearTimeout(timeoutId);
     }
   };
 

@@ -36,6 +36,7 @@ function prefersReducedMotionNow(): boolean {
 function computeShouldRunIntro(pathname: string): boolean {
   if (typeof window === 'undefined') return false;
   if (pathname !== '/') return false;
+  if (window.location.hash) return false;
   if (prefersReducedMotionNow()) return false;
   try {
     const params = new URLSearchParams(window.location.search);

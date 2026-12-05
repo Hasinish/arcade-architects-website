@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React from 'react';
+import { useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { useCinematicNavigation } from '../context/PageTransitionContext';
 import { useProjects } from '../hooks/useProjects';
@@ -7,7 +7,6 @@ import { Footer } from '../components/Footer';
 
 export const ProjectDetailPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
-  const navigate = useNavigate();
   const { navigateWithCurtain } = useCinematicNavigation();
   const { projects, isLoading } = useProjects();
 
@@ -15,23 +14,45 @@ export const ProjectDetailPage: React.FC = () => {
   const currentIndex = projects.findIndex((p) => p.id === projectId);
   const project = currentIndex !== -1 ? projects[currentIndex] : null;
 
-  // Next 2 projects for the Bloom3D bottom navigation section
+  // Next 1–2 projects for the Bloom3D bottom navigation section (never link to current project)
   const nextProjects =
-    project && projects.length > 1
+    project && projects.length > 2
       ? [
           projects[(currentIndex + 1) % projects.length],
           projects[(currentIndex + 2) % projects.length],
         ]
+      : project && projects.length === 2
+      ? [projects[(currentIndex + 1) % 2]]
       : [];
 
-  useEffect(() => {
-    if (!isLoading && !project) {
-      // If project not found after data loads, redirect to home
-      navigate('/', { replace: true });
-    }
-  }, [isLoading, project, navigate]);
+  if (isLoading && !project) {
+    return (
+      <div className="min-h-screen bg-[#F7F7F7] text-[#2E2E2E] flex items-center justify-center">
+        <span className="text-xs uppercase tracking-[2px] text-[#2E2E2E]/50">Loading project…</span>
+      </div>
+    );
+  }
 
-  if (!project) return null;
+  if (!project) {
+    return (
+      <div className="min-h-screen bg-[#F7F7F7] text-[#2E2E2E] flex flex-col items-center justify-center px-6 text-center">
+        <span className="text-xs uppercase tracking-[2px] text-[#2E2E2E]/50 mb-3">404 / Case Study</span>
+        <h1 className="text-2xl sm:text-3xl font-normal mb-6">Project not found</h1>
+        <button
+          type="button"
+          onClick={() => navigateWithCurtain('/#portfolio')}
+          className="bloom-btn-wrap bloom-btn-black inline-block !w-auto !px-8 cursor-pointer"
+        >
+          <div className="btn-text-track">
+            <div className="btn-text-inner">
+              <span className="btn-label">Back to Portfolio</span>
+              <span className="btn-label">Back to Portfolio</span>
+            </div>
+          </div>
+        </button>
+      </div>
+    );
+  }
 
   // Separate remaining images for editorial gallery layout
   const galleryImages = project.gallery;
@@ -89,18 +110,24 @@ export const ProjectDetailPage: React.FC = () => {
 
                 {/* Swiss Architectural Specs Block */}
                 <div className="border-t border-[#2E2E2E]/15 divide-y divide-[#2E2E2E]/10 font-sans text-sm sm:text-base">
-                  <div className="py-3.5 flex justify-between">
-                    <span className="text-[#2E2E2E]/60">Year</span>
-                    <span className="font-medium text-[#2E2E2E]">{project.year}</span>
-                  </div>
-                  <div className="py-3.5 flex justify-between">
-                    <span className="text-[#2E2E2E]/60">Location</span>
-                    <span className="font-medium text-[#2E2E2E]">{project.location}</span>
-                  </div>
-                  <div className="py-3.5 flex justify-between">
-                    <span className="text-[#2E2E2E]/60">Type of project</span>
-                    <span className="font-medium text-[#2E2E2E]">{project.specs.type || project.subtitle}</span>
-                  </div>
+                  {project.year && (
+                    <div className="py-3.5 flex justify-between">
+                      <span className="text-[#2E2E2E]/60">Year</span>
+                      <span className="font-medium text-[#2E2E2E]">{project.year}</span>
+                    </div>
+                  )}
+                  {project.location && (
+                    <div className="py-3.5 flex justify-between">
+                      <span className="text-[#2E2E2E]/60">Location</span>
+                      <span className="font-medium text-[#2E2E2E]">{project.location}</span>
+                    </div>
+                  )}
+                  {(project.specs.type || project.subtitle) && (
+                    <div className="py-3.5 flex justify-between">
+                      <span className="text-[#2E2E2E]/60">Type of project</span>
+                      <span className="font-medium text-[#2E2E2E]">{project.specs.type || project.subtitle}</span>
+                    </div>
+                  )}
                   {project.specs.area && (
                     <div className="py-3.5 flex justify-between">
                       <span className="text-[#2E2E2E]/60">Scale / Area</span>
@@ -138,18 +165,17 @@ export const ProjectDetailPage: React.FC = () => {
               {/* Right Column: Editorial Narrative & Scope */}
               <div className="lg:col-span-7 flex flex-col justify-between pt-2">
                 <div>
-                  <h2 className="text-xl sm:text-2xl md:text-[28px] font-normal leading-[1.4] text-[#2E2E2E] tracking-[-0.5px] mb-8">
-                    {project.subtitle}
-                  </h2>
+                  {project.subtitle && (
+                    <h2 className="text-xl sm:text-2xl md:text-[28px] font-normal leading-[1.4] text-[#2E2E2E] tracking-[-0.5px] mb-8">
+                      {project.subtitle}
+                    </h2>
+                  )}
 
-                  <div className="text-base sm:text-lg leading-[1.7] text-[#2E2E2E]/80 space-y-5 font-normal">
-                    <p>{project.description}</p>
-                    <p>
-                      Every architectural vignette was rendered with precise atmospheric lighting,
-                      surface micro-roughness, and contextual environmental reflections to communicate
-                      spatial proportion and material hierarchy.
-                    </p>
-                  </div>
+                  {project.description && (
+                    <div className="text-base sm:text-lg leading-[1.7] text-[#2E2E2E]/80 space-y-5 font-normal">
+                      <p>{project.description}</p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Scope Tags */}
@@ -175,32 +201,35 @@ export const ProjectDetailPage: React.FC = () => {
           </div>
 
           {/* Vertical Architectural Gallery (Alternating Rhythm) */}
-          <div className="project_gallery space-y-4 sm:space-y-6 pb-20 sm:pb-28">
-            {galleryImages.map((imgSrc, idx) => {
-              // Pair layout: if even index and not last image, can show dual or single
-              const isFullBleed = idx === 0 || idx % 3 === 0;
-              return (
-                <div
-                  key={idx}
-                  className={`w-full overflow-hidden bg-[#1E1E1E] ${
-                    isFullBleed ? 'aspect-[16/10] sm:aspect-[21/10]' : 'aspect-[16/10]'
-                  }`}
-                >
-                  <img
-                    src={imgSrc}
-                    alt={`${project.title} - Visual ${idx + 1}`}
-                    loading="lazy"
-                    className="project_img w-full h-full object-cover transition-transform duration-700 hover:scale-[1.02]"
-                  />
-                </div>
-              );
-            })}
-          </div>
+          {galleryImages.length > 0 && (
+            <div className="project_gallery space-y-4 sm:space-y-6 pb-20 sm:pb-28">
+              {galleryImages.map((imgSrc, idx) => {
+                // Pair layout: if even index and not last image, can show dual or single
+                const isFullBleed = idx === 0 || idx % 3 === 0;
+                return (
+                  <div
+                    key={idx}
+                    className={`w-full overflow-hidden bg-[#1E1E1E] ${
+                      isFullBleed ? 'aspect-[16/10] sm:aspect-[21/10]' : 'aspect-[16/10]'
+                    }`}
+                  >
+                    <img
+                      src={imgSrc}
+                      alt={`${project.title} - Visual ${idx + 1}`}
+                      loading="lazy"
+                      className="project_img w-full h-full object-cover transition-transform duration-700 hover:scale-[1.02]"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
       {/* Bloom3D Next Projects Navigation Section */}
-      <section className="section_project_nav bg-[#161616] text-white py-20 md:py-28 px-4 sm:px-6 md:px-12">
+      {nextProjects.length > 0 && (
+        <section className="section_project_nav bg-[#161616] text-white py-20 md:py-28 px-4 sm:px-6 md:px-12">
         <div className="max-w-[1720px] mx-auto">
           <div className="flex items-center justify-between mb-8 md:mb-12">
             <span className="text-xs sm:text-sm uppercase tracking-[2px] font-medium text-white/50">
@@ -267,7 +296,8 @@ export const ProjectDetailPage: React.FC = () => {
             ))}
           </div>
         </div>
-      </section>
+        </section>
+      )}
 
       {/* Global Architectural Studio Footer */}
       <Footer />
