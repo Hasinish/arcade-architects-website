@@ -4,6 +4,8 @@ import { useCinematicNavigation } from '../context/PageTransitionContext';
 import { useIntro } from '../context/IntroContext';
 import { EASE, gsap, setupGsap, useGSAP } from '../lib/gsap';
 import { studioContactConfig } from '../config/contact';
+import { useSound } from '../context/SoundContext';
+import { ambientAudio } from '../lib/ambientAudio';
 
 interface NavbarProps {
   onOpenInquiry?: () => void;
@@ -58,6 +60,8 @@ export const Navbar: React.FC<NavbarProps> = () => {
   const location = useLocation();
   const { navigateWithCurtain, curtainPhase } = useCinematicNavigation();
   const { register, status: introStatus, shouldRunIntro, replayCount } = useIntro();
+  const { isMuted, toggleMute } = useSound();
+  const barRefs = useRef<Array<HTMLSpanElement | null>>([null, null, null, null]);
   const hideNavForIntro = shouldRunIntro && introStatus === 'pending' && location.pathname === '/';
 
   // Dynamic background renders for Option 1 hover previews (preloads active section visuals)
@@ -137,6 +141,30 @@ export const Navbar: React.FC<NavbarProps> = () => {
       window.removeEventListener('resize', updateOnScroll);
     };
   }, [location.pathname]);
+
+  useEffect(() => {
+    let rafId = 0;
+    const animateBars = (now: number) => {
+      if (isMuted) {
+        barRefs.current.forEach((bar) => {
+          if (bar) bar.style.transform = 'scaleY(0.18)';
+        });
+        return;
+      }
+      const levels = ambientAudio.getBarLevels(now);
+      barRefs.current.forEach((bar, i) => {
+        if (bar) {
+          bar.style.transform = `scaleY(${levels[i].toFixed(3)})`;
+        }
+      });
+      rafId = requestAnimationFrame(animateBars);
+    };
+
+    rafId = requestAnimationFrame(animateBars);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [isMuted]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -308,32 +336,57 @@ export const Navbar: React.FC<NavbarProps> = () => {
             </span>
           </Link>
 
-          {/* Top-Right: Minimal Menu Trigger (MENU label + 2 strokes morphing to X) */}
-          <button
-            data-nav-item
-            data-nav-menu-trigger
-            style={hideNavForIntro ? { visibility: 'hidden' } : undefined}
-            onClick={() => setDrawerOpen(!drawerOpen)}
-            className="pointer-events-auto relative flex items-center gap-2.5 py-1.5 pl-3 cursor-pointer focus:outline-none z-[960] group"
-            aria-label={drawerOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
-            aria-expanded={drawerOpen}
-          >
-            <span className="hidden sm:inline text-[11px] font-semibold tracking-[0.14em] uppercase">
-              {drawerOpen ? 'CLOSE' : 'MENU'}
-            </span>
-            <div className="w-5 h-2 flex flex-col justify-between">
-              <span
-                className={`w-5 h-[2px] block bg-current transition-transform duration-400 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                  drawerOpen ? 'rotate-45 translate-y-[3px]' : ''
-                }`}
-              />
-              <span
-                className={`w-5 h-[2px] block bg-current transition-transform duration-400 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                  drawerOpen ? '-rotate-45 -translate-y-[3px]' : ''
-                }`}
-              />
-            </div>
-          </button>
+          {/* Top-Right: 4-Bar Audio Visualizer Toggle + Minimal Menu Trigger */}
+          <div className="pointer-events-auto flex items-center gap-3 sm:gap-4 z-[960]">
+            <button
+              type="button"
+              data-nav-item
+              style={hideNavForIntro ? { visibility: 'hidden' } : undefined}
+              onClick={toggleMute}
+              aria-pressed={isMuted}
+              aria-label={isMuted ? 'Unmute background audio and music' : 'Mute background audio and music'}
+              className={`flex items-end gap-[2.5px] h-3.5 px-1.5 py-0.5 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-current transition-opacity duration-200 ${
+                isMuted ? 'opacity-45 hover:opacity-80' : 'opacity-90 hover:opacity-100'
+              }`}
+            >
+              {[0, 1, 2, 3].map((idx) => (
+                <span
+                  key={idx}
+                  ref={(el) => {
+                    barRefs.current[idx] = el;
+                  }}
+                  style={{ transform: 'scaleY(0.18)', transformOrigin: 'bottom' }}
+                  className="w-[1.5px] h-3 bg-current block rounded-full transition-transform duration-75 will-change-transform"
+                />
+              ))}
+            </button>
+
+            <button
+              data-nav-item
+              data-nav-menu-trigger
+              style={hideNavForIntro ? { visibility: 'hidden' } : undefined}
+              onClick={() => setDrawerOpen(!drawerOpen)}
+              className="relative flex items-center gap-2.5 py-1.5 pl-1 cursor-pointer focus:outline-none group"
+              aria-label={drawerOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+              aria-expanded={drawerOpen}
+            >
+              <span className="hidden sm:inline text-[11px] font-semibold tracking-[0.14em] uppercase">
+                {drawerOpen ? 'CLOSE' : 'MENU'}
+              </span>
+              <div className="w-5 h-2 flex flex-col justify-between">
+                <span
+                  className={`w-5 h-[2px] block bg-current transition-transform duration-400 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                    drawerOpen ? 'rotate-45 translate-y-[3px]' : ''
+                  }`}
+                />
+                <span
+                  className={`w-5 h-[2px] block bg-current transition-transform duration-400 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                    drawerOpen ? '-rotate-45 -translate-y-[3px]' : ''
+                  }`}
+                />
+              </div>
+            </button>
+          </div>
         </div>
       </header>
 

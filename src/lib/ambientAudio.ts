@@ -5,6 +5,8 @@
 class AmbientAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
+  private analyser: AnalyserNode | null = null;
+  private freqData: Uint8Array<ArrayBuffer> | null = null;
   private isPlaying = false;
   private stopTimer: ReturnType<typeof setTimeout> | null = null;
   private nodes: Array<{ stop?: () => void; disconnect: () => void }> = [];
@@ -43,8 +45,16 @@ class AmbientAudioEngine {
     const master = ctx.createGain();
     master.gain.setValueAtTime(0.0001, now);
     master.gain.linearRampToValueAtTime(0.055, now + 1.5);
-    master.connect(ctx.destination);
+
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 32;
+    analyser.smoothingTimeConstant = 0.82;
+    master.connect(analyser);
+    analyser.connect(ctx.destination);
+
     this.masterGain = master;
+    this.analyser = analyser;
+    this.freqData = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
@@ -64,7 +74,7 @@ class AmbientAudioEngine {
 
     // Warm Cmaj9 / architectural ambient chord (C3, G3, B3, D4, E4)
     const freqs = [130.81, 196.0, 246.94, 293.66, 329.63];
-    const created: Array<{ stop?: () => void; disconnect: () => void }> = [master, filter, lfo, lfoGain];
+    const created: Array<{ stop?: () => void; disconnect: () => void }> = [master, analyser, filter, lfo, lfoGain];
 
     freqs.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
@@ -102,8 +112,35 @@ class AmbientAudioEngine {
       });
       this.nodes = [];
       this.masterGain = null;
+      this.analyser = null;
+      this.freqData = null;
       this.isPlaying = false;
     }, 500);
+  }
+
+  /** Returns normalized [0.18..1] levels for 4 visualizer bars from live audio + gentle breathing. */
+  getBarLevels(nowMs: number): [number, number, number, number] {
+    const t = nowMs * 0.004;
+    const breath = (phase: number, base: number) =>
+      base + 0.18 * Math.sin(t + phase) + 0.1 * Math.cos(t * 1.7 + phase * 1.3);
+
+    if (this.analyser && this.freqData && this.isPlaying) {
+      this.analyser.getByteFrequencyData(this.freqData);
+      const bins = [1, 2, 3, 5];
+      return [
+        Math.min(1, Math.max(0.24, this.freqData[bins[0]] / 190 + breath(0, 0.28) * 0.45)),
+        Math.min(1, Math.max(0.24, this.freqData[bins[1]] / 170 + breath(1.2, 0.45) * 0.45)),
+        Math.min(1, Math.max(0.24, this.freqData[bins[2]] / 160 + breath(2.4, 0.35) * 0.45)),
+        Math.min(1, Math.max(0.24, this.freqData[bins[3]] / 150 + breath(3.6, 0.5) * 0.45)),
+      ];
+    }
+
+    return [
+      Math.min(1, Math.max(0.22, breath(0, 0.42))),
+      Math.min(1, Math.max(0.22, breath(1.3, 0.65))),
+      Math.min(1, Math.max(0.22, breath(2.6, 0.48))),
+      Math.min(1, Math.max(0.22, breath(3.9, 0.72))),
+    ];
   }
 }
 
