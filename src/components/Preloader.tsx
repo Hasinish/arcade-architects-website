@@ -134,6 +134,7 @@ export const Preloader: React.FC<PreloaderProps> = ({
       const counterEl = el.querySelector<HTMLElement>('[data-counter]')!;
       const counterWrap = el.querySelector<HTMLElement>('[data-counter-wrap]')!;
       const spinnerWrap = el.querySelector<HTMLElement>('[data-loading-spinner]');
+      const progressBarEl = el.querySelector<HTMLElement>('[data-loading-bar]');
 
       const run = async () => {
         // Yield until sibling Hero's useLayoutEffect commits heroStageRef
@@ -155,6 +156,9 @@ export const Preloader: React.FC<PreloaderProps> = ({
               overwrite: true,
               onUpdate: () => {
                 counterEl.textContent = String(Math.round(progressState.value));
+                if (progressBarEl) {
+                  progressBarEl.style.transform = `scaleX(${Math.max(0.04, progressState.value / 100)})`;
+                }
               },
               onComplete: resolve,
             });
@@ -407,15 +411,36 @@ export const Preloader: React.FC<PreloaderProps> = ({
         </div>
       ))}
 
-      {/* Centered spinning loader while hero assets & fonts download */}
+      {/* Centered Arcade "A" Arch Mark + Dual Orbital Rings + Progress Bar */}
       <div
         data-loading-spinner
-        className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-3.5"
+        className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-4.5"
       >
-        <div className="w-7 h-7 rounded-full border-[1.5px] border-[#2E2E2E]/15 border-t-[#2E2E2E] animate-spin" />
-        <span className="text-[10px] font-medium tracking-[0.22em] text-[#595959] uppercase">
-          Loading Assets
-        </span>
+        <div className="relative w-[68px] h-[68px] flex items-center justify-center">
+          <div className="absolute inset-0 rounded-full border-[1.5px] border-[#2E2E2E]/10 border-t-[#2E2E2E] animate-[spin_1.1s_linear_infinite]" />
+          <div className="absolute inset-1.5 rounded-full border border-[#2E2E2E]/10 border-b-[#2E2E2E]/55 animate-[spin_1.6s_linear_infinite_reverse]" />
+          <svg
+            viewBox="0 0 100 112"
+            fill="currentColor"
+            className="w-5 h-[22px] text-[#2E2E2E] animate-pulse"
+            aria-hidden="true"
+          >
+            <path d="M0 112V50a50 50 0 0 1 100 0v62H75V50a25 25 0 0 0-50 0v62H0Z" />
+          </svg>
+        </div>
+
+        <div className="flex flex-col items-center gap-2">
+          <span className="text-[10px] font-semibold tracking-[0.24em] text-[#2E2E2E] uppercase">
+            Loading Studio Assets
+          </span>
+          <div className="w-32 h-[1.5px] bg-[#2E2E2E]/12 overflow-hidden rounded-full">
+            <div
+              data-loading-bar
+              style={{ transform: 'scaleX(0.04)' }}
+              className="w-full h-full bg-[#2E2E2E] origin-left transition-transform duration-150 ease-out"
+            />
+          </div>
+        </div>
       </div>
 
       {/* Bottom-left counter + subtle studio label */}
