@@ -7,6 +7,7 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { CustomCursor } from './components/CustomCursor';
 import { NegativeScrollbar } from './components/NegativeScrollbar';
 import { FloatingActionDock } from './components/FloatingActionDock';
+import { SmoothAutoscroll } from './components/SmoothAutoscroll';
 import { PageTransitionProvider } from './context/PageTransitionContext';
 import { IntroProvider } from './context/IntroContext';
 import { HomePage } from './pages/HomePage';
@@ -48,6 +49,9 @@ export const App: React.FC = () => {
 
           {/* Fluid Architectural Interactive Cursor */}
           <CustomCursor />
+
+          {/* Smooth Speed-Capped Middle-Click Autoscroll */}
+          <SmoothAutoscroll />
 
           {/* Transparent-track Negative Scrollbar Thumb */}
           <NegativeScrollbar />
