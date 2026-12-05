@@ -122,8 +122,12 @@ export const Preloader: React.FC<PreloaderProps> = ({
       const html = document.documentElement;
       const prevOverflow = html.style.overflow;
       html.style.overflow = 'hidden';
+      window.scrollTo(0, 0);
 
-      const lenis = (window as unknown as { lenis?: { stop: () => void } }).lenis;
+      const lenis = (window as unknown as {
+        lenis?: { stop: () => void; scrollTo: (y: number, opts?: { immediate?: boolean; force?: boolean }) => void };
+      }).lenis;
+      lenis?.scrollTo(0, { immediate: true, force: true });
       lenis?.stop();
 
       let cancelled = false;
