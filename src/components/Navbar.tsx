@@ -143,11 +143,12 @@ export const Navbar: React.FC<NavbarProps> = () => {
   }, [location.pathname]);
 
   useEffect(() => {
+    const defaultMutedLevels = [0.35, 0.72, 0.48, 0.82];
     let rafId = 0;
     const animateBars = (now: number) => {
       if (isMuted) {
-        barRefs.current.forEach((bar) => {
-          if (bar) bar.style.transform = 'scaleY(0.18)';
+        barRefs.current.forEach((bar, i) => {
+          if (bar) bar.style.transform = `scaleY(${defaultMutedLevels[i]})`;
         });
         return;
       }
@@ -345,18 +346,18 @@ export const Navbar: React.FC<NavbarProps> = () => {
               onClick={toggleMute}
               aria-pressed={isMuted}
               aria-label={isMuted ? 'Unmute background audio and music' : 'Mute background audio and music'}
-              className={`flex items-end gap-[2.5px] h-3.5 px-1.5 py-0.5 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-current transition-opacity duration-200 ${
-                isMuted ? 'opacity-45 hover:opacity-80' : 'opacity-90 hover:opacity-100'
+              className={`flex items-end gap-[3px] h-5 px-1.5 py-0.5 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-current transition-opacity duration-200 ${
+                isMuted ? 'opacity-45 hover:opacity-80' : 'opacity-95 hover:opacity-100'
               }`}
             >
-              {[0, 1, 2, 3].map((idx) => (
+              {[0.38, 0.75, 0.52, 0.88].map((defaultScale, idx) => (
                 <span
                   key={idx}
                   ref={(el) => {
                     barRefs.current[idx] = el;
                   }}
-                  style={{ transform: 'scaleY(0.18)', transformOrigin: 'bottom' }}
-                  className="w-[1.5px] h-3 bg-current block rounded-full transition-transform duration-75 will-change-transform"
+                  style={{ transform: `scaleY(${defaultScale})`, transformOrigin: 'bottom' }}
+                  className="w-[2px] h-4 bg-current block rounded-full transition-transform duration-75 will-change-transform"
                 />
               ))}
             </button>
