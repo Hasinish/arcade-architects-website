@@ -191,6 +191,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
         >
           <video
             ref={videoRef}
+            poster="/assets/hero-poster.jpg"
             autoPlay={!shouldRunIntro}
             loop
             muted

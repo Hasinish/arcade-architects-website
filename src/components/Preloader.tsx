@@ -63,12 +63,41 @@ function getLayout(
   };
 }
 
-/** Waits for image decode, capped at `ms` so slow assets never trap the user. */
-const decodeWithin = (img: HTMLImageElement, ms: number) =>
-  Promise.race([
-    img.decode().catch(() => undefined),
-    new Promise<void>((resolve) => setTimeout(resolve, ms)),
-  ]);
+/** Waits for an image to fully download & decode, capped at `ms` so broken assets never hang forever. */
+const waitForImage = (img: HTMLImageElement, ms: number) =>
+  new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      img.removeEventListener('load', onLoad);
+      img.removeEventListener('error', finish);
+      resolve();
+    };
+    const onLoad = () => {
+      img.decode().catch(() => undefined).finally(finish);
+    };
+    const timer = setTimeout(finish, ms);
+
+    if (img.complete) {
+      if (img.naturalWidth > 0) {
+        onLoad();
+      } else {
+        finish();
+      }
+      return;
+    }
+
+    img.addEventListener('load', onLoad, { once: true });
+    img.addEventListener('error', finish, { once: true });
+  });
+
+const waitForUrl = (src: string, ms: number) => {
+  const probe = new Image();
+  probe.src = src;
+  return waitForImage(probe, ms);
+};
 
 export const Preloader: React.FC<PreloaderProps> = ({
   images = ARCADE_PRELOADER_IMAGES,
@@ -101,18 +130,72 @@ export const Preloader: React.FC<PreloaderProps> = ({
 
       const others = gsap.utils.toArray<HTMLElement>('[data-frame]', el);
       const otherImgs = others.map((f) => f.querySelector('img') as HTMLImageElement);
+      const counterEl = el.querySelector<HTMLElement>('[data-counter]')!;
+      const counterWrap = el.querySelector<HTMLElement>('[data-counter-wrap]')!;
 
       const run = async () => {
         // Yield until sibling Hero's useLayoutEffect commits heroStageRef
         await Promise.resolve();
         if (cancelled) return;
 
-        // Ensure fonts, supporting images, and the single Hero <video> playable buffer are ready
-        await Promise.all([
+        // Track real asset loading progress from 0 -> 100 BEFORE starting the reveal/hero animation
+        const progressState = { value: 0 };
+        const tweenCounterTo = (target: number, duration = 0.35) =>
+          new Promise<void>((resolve) => {
+            if (cancelled) {
+              resolve();
+              return;
+            }
+            gsap.to(progressState, {
+              value: target,
+              duration,
+              ease: 'power2.out',
+              overwrite: true,
+              onUpdate: () => {
+                counterEl.textContent = String(Math.round(progressState.value));
+              },
+              onComplete: resolve,
+            });
+          });
+
+        const assetTasks: Promise<unknown>[] = [
           document.fonts.ready,
-          ...otherImgs.map((img) => decodeWithin(img, 1800)),
-          waitForHeroVideoFrame(2200),
-        ]);
+          waitForUrl('/assets/hero-poster.jpg', 25000),
+          waitForHeroVideoFrame(25000),
+          ...otherImgs.map((img) => waitForImage(img, 25000)),
+        ];
+
+        const total = assetTasks.length;
+        let completed = 0;
+
+        await Promise.all(
+          assetTasks.map((task) =>
+            task.finally(() => {
+              completed += 1;
+              if (!cancelled && completed < total) {
+                const pct = Math.min(95, Math.round((completed / total) * 95));
+                void tweenCounterTo(pct, 0.3);
+              }
+            }),
+          ),
+        );
+        if (cancelled) return;
+
+        // Only hit 100 once all images, fonts, and hero video buffer are ready
+        await tweenCounterTo(100, 0.35);
+        if (cancelled) return;
+
+        // Brief beat at 100, then dismiss the counter before the hero reveal choreography
+        await new Promise<void>((resolve) => {
+          gsap.to(counterWrap, {
+            yPercent: -120,
+            autoAlpha: 0,
+            duration: 0.45,
+            delay: 0.12,
+            ease: 'power3.in',
+            onComplete: resolve,
+          });
+        });
         if (cancelled) return;
 
         const heroStage = getHeroStage();
@@ -122,8 +205,6 @@ export const Preloader: React.FC<PreloaderProps> = ({
         const lastLogo = heroStage?.introLogo ?? null;
 
         ctx = gsap.context(() => {
-          const counterEl = el.querySelector<HTMLElement>('[data-counter]')!;
-          const counterWrap = el.querySelector<HTMLElement>('[data-counter-wrap]')!;
           const rings = Math.ceil(others.length / 2);
           const { width: W, height: HT, scales, offsets, h: H, v: V } = getLayout(
             rings,
@@ -221,31 +302,10 @@ export const Preloader: React.FC<PreloaderProps> = ({
             const loadEnd = fanStart + (spread.length - 1) * 0.04 + FAN;
             tl.addLabel('loaded', loadEnd);
 
-            /* 3. Continuous 0 -> 100 tabular counter synchronized to loadEnd */
-            const count = { v: 0 };
-            tl.to(
-              count,
-              {
-                v: 100,
-                duration: loadEnd,
-                ease: EASE.tally,
-                onUpdate: () => {
-                  counterEl.textContent = String(Math.round(count.v));
-                },
-              },
-              0,
-            );
-
-            /* 4. Counter exits cleanly, single Hero <video> starts playing & expands fullscreen as wings collapse */
-            tl.to(
-              counterWrap,
-              { yPercent: -120, autoAlpha: 0, duration: 0.6, ease: 'power3.in' },
-              'loaded-=0.1',
-            );
-
+            /* 3. Expand single Hero <video> fullscreen as wings collapse */
             const OPEN = 1.6;
             const inset = { v: V, h: H };
-            tl.call(() => startHeroVideo(), [], 'loaded+=0.1');
+            tl.call(() => startHeroVideo(), [], 'loaded+=0.05');
             if (last) {
               tl.to(
                 inset,

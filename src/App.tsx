@@ -6,6 +6,7 @@ import { Navbar } from './components/Navbar';
 import { ScrollToTop } from './components/ScrollToTop';
 import { CustomCursor } from './components/CustomCursor';
 import { NegativeScrollbar } from './components/NegativeScrollbar';
+import { FloatingActionDock } from './components/FloatingActionDock';
 import { PageTransitionProvider } from './context/PageTransitionContext';
 import { IntroProvider } from './context/IntroContext';
 import { HomePage } from './pages/HomePage';
@@ -47,6 +48,9 @@ export const App: React.FC = () => {
 
           {/* Transparent-track Negative Scrollbar Thumb */}
           <NegativeScrollbar />
+
+          {/* Floating Bottom-Right Quick Studio Actions */}
+          <FloatingActionDock />
 
           <div className="min-h-screen bg-[#F7F7F7] text-[#2E2E2E] relative selection:bg-[#2E2E2E] selection:text-white overflow-x-clip">
             {/* Top Corner-Pinned Minimal Navbar (Real-time Pixel Contrast Engine) */}

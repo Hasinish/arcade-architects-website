@@ -240,13 +240,10 @@
     - [x] Verified via Playwright end-to-end automation (`scripts/test_navigation_and_contacts.py`): all 4 gallery images verified (`complete: true`, `width > 0`), cross-page Portfolio scroll verified (`scrollY=880`), Services scroll verified (`scrollY=4064`), About scroll verified (`scrollY=5063`), Contacts navigation verified. Clean production build in 2.13s. ZERO remote pushes.
 
 ## Last Session (Convo 623208e2-820a-4eb8-a6d6-a0f80bf54fae)
-- Purged dead code and leftover template/prototype files (`ProjectModal.tsx`, `InquiryModal.tsx`, `ScheduleCallModal.tsx`, `ReviewsSection.tsx`, `testimonials.ts`, `MenuSandboxPage.tsx`, `App.css`, `src/assets/`, `test_bloom_hero.png`) and pushed (`ff05889`).
-- Integrated Sanity CMS for dynamic Portfolio project management + drag-and-drop serial reordering:
-  - Installed `@sanity/client` and `@sanity/image-url`.
-  - Built `src/lib/sanity.ts` and `src/hooks/useProjects.ts` (GROQ query ordered by `orderRank asc`, module-level cache, automatic fallback to static `src/data/projects.ts` when `VITE_SANITY_PROJECT_ID` is unset).
-  - Wired `src/components/PortfolioSection.tsx` (dynamic 2-3-2-3 alternating row chunking for any number of projects) and `src/pages/ProjectDetailPage.tsx` (waits for Sanity load before 404 redirect).
-  - Added Sanity Studio (`sanity/sanity.config.ts`, `sanity/schemaTypes/project.ts` with `@sanity/orderable-document-list`), `.env.example`, and one-time migration script `scripts/seed-sanity.mjs`.
-  - Verified `npm run build` (`tsc -b && vite build`) passes cleanly in 4.14s.
+- Fixed slow-network black images/video bug in `Preloader.tsx`, `IntroContext.tsx`, and `Hero.tsx` (real 0-100 download/decode progress before loader exits & Hero reveal plays, 30s slow-network cap, `hero-poster.jpg` video poster).
+- Added client-requested Footer Services discipline index & Studio Hours (`src/components/Footer.tsx`) wired to `studioContactConfig` and smooth curtain navigation.
+- Built sleek Swiss monochrome `FloatingActionDock.tsx` (bottom-right collapsible `+` dock with Email, Book Call, and Direct Chat, hidden during preloader intro) and mounted in `src/App.tsx`.
+- Verified `npm run build` (`tsc -b && vite build`) passes cleanly in 1.58s.
 
 ## Current Blockers & Notes
 - **LIVE IN PRODUCTION**:

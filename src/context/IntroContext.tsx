@@ -137,6 +137,7 @@ export const IntroProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const lenis = (window as unknown as { lenis?: { stop: () => void } }).lenis;
     lenis?.stop();
 
+    const timeoutMs = status === 'running' ? 9500 : 30000;
     const safety = setTimeout(() => {
       if (tlRef.current && tlRef.current.progress() < 1) {
         tlRef.current.progress(1);
@@ -144,7 +145,7 @@ export const IntroProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         unlockScrollSafely();
         setStatus('done');
       }
-    }, 9500);
+    }, timeoutMs);
 
     return () => clearTimeout(safety);
   }, [shouldRunIntro, status]);

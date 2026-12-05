@@ -1,7 +1,18 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Clock, Mail, MapPin } from 'lucide-react';
 import { useCinematicNavigation } from '../context/PageTransitionContext';
+import { studioContactConfig } from '../config/contact';
+
+const FOOTER_SERVICES = [
+  'Architectural Design & Drawing',
+  'Structural Design & Drawing',
+  'Electrical, Plumbing & Sanitary',
+  '3D Visualization & Animation',
+  'Interior Design',
+  'RAJUK Approval Drawings',
+  'Soil Test & Digital Survey',
+];
 
 interface FooterProps {
   onOpenInquiry?: () => void;
@@ -56,32 +67,56 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
 
             {/* Right Column: 4 Editorial Columns (Width ~852px on 1440px) */}
             <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8">
-              {/* Column 1: Navigate */}
+              {/* Column 1: Services (Client Discipline Index) */}
+              <div className="space-y-4">
+                <div className="text-xs font-medium uppercase tracking-wider text-[#898989]">
+                  Services
+                </div>
+                <ul className="space-y-2 text-[14px]">
+                  {FOOTER_SERVICES.map((service) => (
+                    <li key={service}>
+                      <Link
+                        to="/#services"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          sessionStorage.setItem('arcade_scroll_target', 'services');
+                          navigateWithCurtain('/#services');
+                        }}
+                        className="text-white/75 hover:text-white transition-colors block leading-snug"
+                      >
+                        {service}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Column 2: Navigate */}
               <div className="space-y-4">
                 <div className="text-xs font-medium uppercase tracking-wider text-[#898989]">
                   Navigate
                 </div>
                 <ul className="space-y-2.5 text-[15px]">
-                  <li>
-                    <Link to="/#portfolio" className="text-white/80 hover:text-white transition-colors">
-                      Portfolio
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/#services" className="text-white/80 hover:text-white transition-colors">
-                      Services
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/#about" className="text-white/80 hover:text-white transition-colors">
-                      Philosophy
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/#advantages" className="text-white/80 hover:text-white transition-colors">
-                      Why Us
-                    </Link>
-                  </li>
+                  {[
+                    { label: 'Portfolio', hash: 'portfolio' },
+                    { label: 'Services', hash: 'services' },
+                    { label: 'Philosophy', hash: 'about' },
+                    { label: 'Why Us', hash: 'advantages' },
+                  ].map((item) => (
+                    <li key={item.hash}>
+                      <Link
+                        to={`/#${item.hash}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          sessionStorage.setItem('arcade_scroll_target', item.hash);
+                          navigateWithCurtain(`/#${item.hash}`);
+                        }}
+                        className="text-white/80 hover:text-white transition-colors"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
                   <li>
                     <button
                       onClick={handleContactClick}
@@ -93,79 +128,50 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
                 </ul>
               </div>
 
-              {/* Column 2: Contacts */}
+              {/* Column 3: Contacts & Hours */}
               <div className="space-y-4">
                 <div className="text-xs font-medium uppercase tracking-wider text-[#898989]">
                   Contacts
                 </div>
-                <ul className="space-y-2.5 text-[15px]">
+                <ul className="space-y-3 text-[14px]">
                   <li>
                     <a
-                      href="mailto:contact@arcadearchitects.com"
-                      className="text-white/80 hover:text-white transition-colors break-words"
+                      href={`mailto:${studioContactConfig.primaryEmail}`}
+                      className="inline-flex items-center gap-2 text-white/80 hover:text-white transition-colors break-all"
                     >
-                      contact@arcadearchitects.com
+                      <Mail className="w-3.5 h-3.5 shrink-0 text-white/50" />
+                      <span>{studioContactConfig.primaryEmail}</span>
                     </a>
                   </li>
-                  <li>
-                    <a
-                      href="tel:+8801712345678"
-                      className="text-white/80 hover:text-white transition-colors"
-                    >
-                      +880 1712-345678
-                    </a>
+                  <li className="flex items-start gap-2 text-white/65">
+                    <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-white/50" />
+                    <span>{studioContactConfig.locations.join(' / ')}</span>
                   </li>
-                  <li className="text-white/60 text-sm pt-1">
-                    Cumilla & Dhaka, Bangladesh
+                  <li className="flex items-start gap-2 text-white/65">
+                    <Clock className="w-3.5 h-3.5 shrink-0 mt-0.5 text-white/50" />
+                    <span>Sat – Thu, 10:00 AM – 7:00 PM</span>
                   </li>
                 </ul>
               </div>
 
-              {/* Column 3: Socials */}
+              {/* Column 4: Socials & Studio */}
               <div className="space-y-4">
                 <div className="text-xs font-medium uppercase tracking-wider text-[#898989]">
-                  Socials
+                  Connect
                 </div>
                 <ul className="space-y-2.5 text-[15px]">
-                  <li>
-                    <a
-                      href="https://instagram.com"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-white/80 hover:text-white transition-colors"
-                    >
-                      Instagram
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="https://linkedin.com"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-white/80 hover:text-white transition-colors"
-                    >
-                      LinkedIn
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="https://behance.net"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-white/80 hover:text-white transition-colors"
-                    >
-                      Behance
-                    </a>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Column 4: Studio */}
-              <div className="space-y-4">
-                <div className="text-xs font-medium uppercase tracking-wider text-[#898989]">
-                  Studio
-                </div>
-                <ul className="space-y-2.5 text-[15px]">
+                  {studioContactConfig.socials.map((social) => (
+                    <li key={social.label}>
+                      <a
+                        href={social.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-white/80 hover:text-white transition-colors"
+                      >
+                        {social.label.split(' ')[0]}
+                      </a>
+                    </li>
+                  ))}
                   <li>
                     <button
                       onClick={handleContactClick}
@@ -173,14 +179,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
                     >
                       Schedule Consultation
                     </button>
-                  </li>
-                  <li>
-                    <a
-                      href="mailto:careers@arcadearchitects.com"
-                      className="text-white/80 hover:text-white transition-colors"
-                    >
-                      Careers
-                    </a>
                   </li>
                 </ul>
               </div>
