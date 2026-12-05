@@ -29,9 +29,9 @@ export const App: React.FC = () => {
       smoothWheel: true,
       wheelMultiplier: 0.95,
       syncTouch: true,
-      syncTouchLerp: 0.1,
-      touchInertiaExponent: 1.25,
-      touchMultiplier: 0.9,
+      syncTouchLerp: 0.08,
+      touchInertiaExponent: 1.85,
+      touchMultiplier: 1.05,
       autoRaf: true,
     });
 
