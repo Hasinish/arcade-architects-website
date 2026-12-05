@@ -337,8 +337,18 @@ export const Navbar: React.FC<NavbarProps> = () => {
             </span>
           </Link>
 
-          {/* Top-Right: 4-Bar Audio Visualizer + Minimal Menu Trigger */}
-          <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3.5 z-[960]">
+          {/* Top-Right: Pulsing Tap-for-Sound Hint (until unlocked) + 4-Bar Audio Visualizer + Minimal Menu Trigger */}
+          <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 z-[960]">
+            {!isMuted && !isPlaying && !hideNavForIntro && !drawerOpen && (
+              <button
+                type="button"
+                onClick={toggleMute}
+                className="inline-flex items-center text-[9.5px] sm:text-[10.5px] font-semibold tracking-[0.14em] uppercase cursor-pointer animate-pulse whitespace-nowrap"
+              >
+                Tap for sound
+              </button>
+            )}
+
             <button
               type="button"
               data-nav-item
@@ -410,25 +420,6 @@ export const Navbar: React.FC<NavbarProps> = () => {
           </div>
         </div>
       </header>
-
-      {/* Prominent Bottom-Center "Tap Anywhere for Sound" Pill (auto-vanishes once audio starts or is muted) */}
-      {!isMuted && !isPlaying && !hideNavForIntro && !drawerOpen && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[955] pointer-events-auto">
-          <button
-            type="button"
-            onClick={toggleMute}
-            className="flex items-center gap-2.5 h-10 px-4 rounded-full bg-[#161616]/65 backdrop-blur-xl backdrop-saturate-150 text-white border border-white/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_28px_rgba(0,0,0,0.28)] hover:bg-[#161616]/85 hover:border-white/65 transition-all cursor-pointer whitespace-nowrap"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
-            </span>
-            <span className="text-[10.5px] font-semibold tracking-[0.18em] uppercase">
-              Tap anywhere for sound
-            </span>
-          </button>
-        </div>
-      )}
 
       {/* Fullscreen Obsidian Architectural Gallery Overlay (Option 1) */}
       {isMenuMounted && (
