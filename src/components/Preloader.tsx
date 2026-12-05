@@ -194,6 +194,9 @@ export const Preloader: React.FC<PreloaderProps> = ({
         await tweenCounterTo(100, 0.35);
         if (cancelled) return;
 
+        // Start ambient music directly when loader hits 100
+        ambientAudio.startIfUnmuted();
+
         // Brief beat at 100, then dismiss the center spinner + counter before the hero reveal choreography
         if (spinnerWrap) {
           const spinTw = gsap.to(spinnerWrap, {
