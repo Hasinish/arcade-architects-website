@@ -61,7 +61,6 @@ export const Navbar: React.FC<NavbarProps> = () => {
   const { navigateWithCurtain, curtainPhase } = useCinematicNavigation();
   const { register, status: introStatus, shouldRunIntro, replayCount } = useIntro();
   const { isMuted, toggleMute } = useSound();
-  const [showSoundPulse, setShowSoundPulse] = useState(false);
   const barRefs = useRef<Array<HTMLSpanElement | null>>([null, null, null, null]);
   const hideNavForIntro = shouldRunIntro && introStatus === 'pending' && location.pathname === '/';
 
@@ -167,17 +166,6 @@ export const Navbar: React.FC<NavbarProps> = () => {
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, [isMuted]);
-
-  // Pulse the equalizer subtly for 5 seconds after intro completes so visitors notice the audio toggle
-  useEffect(() => {
-    if (introStatus !== 'done' || isMuted) {
-      setShowSoundPulse(false);
-      return;
-    }
-    setShowSoundPulse(true);
-    const timer = setTimeout(() => setShowSoundPulse(false), 5000);
-    return () => clearTimeout(timer);
-  }, [introStatus, isMuted]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -355,32 +343,37 @@ export const Navbar: React.FC<NavbarProps> = () => {
               type="button"
               data-nav-item
               style={hideNavForIntro ? { visibility: 'hidden' } : undefined}
-              onClick={() => {
-                setShowSoundPulse(false);
-                toggleMute();
-              }}
+              onClick={toggleMute}
               aria-pressed={isMuted}
               aria-label={isMuted ? 'Unmute background audio and music' : 'Mute background audio and music'}
-              className={`relative flex items-end gap-[3px] h-5 px-1.5 py-0.5 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-current transition-opacity duration-200 ${
+              className={`relative w-9 h-9 rounded-full flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-current transition-opacity duration-200 ${
                 isMuted ? 'opacity-55 hover:opacity-85' : 'opacity-95 hover:opacity-100'
               }`}
             >
-              {showSoundPulse && !isMuted && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -inset-1.5 rounded-full border border-current/60 animate-ping"
-                />
+              {!isMuted && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-full bg-current/15"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-full bg-current/25 border border-current/45 animate-ping"
+                  />
+                </>
               )}
-              {[0.38, 0.75, 0.52, 0.88].map((defaultScale, idx) => (
-                <span
-                  key={idx}
-                  ref={(el) => {
-                    barRefs.current[idx] = el;
-                  }}
-                  style={{ transform: `scaleY(${defaultScale})`, transformOrigin: 'bottom' }}
-                  className="w-[2px] h-4 bg-current block rounded-full will-change-transform"
-                />
-              ))}
+              <span className="relative z-10 flex items-end gap-[3px] h-4">
+                {[0.38, 0.75, 0.52, 0.88].map((defaultScale, idx) => (
+                  <span
+                    key={idx}
+                    ref={(el) => {
+                      barRefs.current[idx] = el;
+                    }}
+                    style={{ transform: `scaleY(${defaultScale})`, transformOrigin: 'bottom' }}
+                    className="w-[2px] h-4 bg-current block rounded-full will-change-transform"
+                  />
+                ))}
+              </span>
               {isMuted && (
                 <span
                   aria-hidden="true"
