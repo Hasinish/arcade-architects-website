@@ -226,10 +226,6 @@ export const Navbar: React.FC<NavbarProps> = () => {
     navigate(path);
   };
 
-  if (location.pathname === '/menu-sandbox') {
-    return null;
-  }
-
   return (
     <>
       {/* Fixed Editorial Top Bar: Pure white over Hero/Menu, Exclusion-blended once scrolled onto light sections */}

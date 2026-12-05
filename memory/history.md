@@ -1,3 +1,6 @@
+# Session Summary — 2026-12-05 (Convo 623208e2-820a-4eb8-a6d6-a0f80bf54fae)
+- Purged dead code and leftover files (`ProjectModal.tsx`, `InquiryModal.tsx`, `ScheduleCallModal.tsx`, `ReviewsSection.tsx`, `testimonials.ts`, `MenuSandboxPage.tsx`, `App.css`, `src/assets/`, `test_bloom_hero.png`), cleaned `/menu-sandbox` references from `App.tsx` and `Navbar.tsx`, and verified `npm run build` (`8.01s`).
+
 # Session Summary — 2026-11-23 (Part 34: Infinite Draggable Architectural Services Gallery Redesign)
 - **Redesigned Studio Disciplines into an Infinite Draggable Architectural Filmstrip ([`src/components/ServicesSection.tsx`](file:///d:/Arcade%20Architects%20Website/src/components/ServicesSection.tsx))**:
   - Replaced variable-sized snapping carousel with an architectural filmstrip with uniform 4:3 landscape dimensions (500x375 desktop, 380x285 tablet, 280x210 mobile, 16px desktop gap, 0px border-radius, zero perspective distortion).

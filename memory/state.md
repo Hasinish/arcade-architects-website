@@ -239,10 +239,10 @@
       - In `src/pages/HomePage.tsx`, added cross-page target coordinator: when arriving from another page via curtain transition, it waits for the curtain reveal and smoothly glides to the target section element.
     - [x] Verified via Playwright end-to-end automation (`scripts/test_navigation_and_contacts.py`): all 4 gallery images verified (`complete: true`, `width > 0`), cross-page Portfolio scroll verified (`scrollY=880`), Services scroll verified (`scrollY=4064`), About scroll verified (`scrollY=5063`), Contacts navigation verified. Clean production build in 2.13s. ZERO remote pushes.
 
-## Last Session (Convo 4bb7da72-16c6-4b32-85de-0824002c2d7b)
-- Implemented Fix 1: Unified curtain transitions across project cards and breadcrumbs, fixed navbar pixel contrast on route change.
-- Implemented Fix 4: Engineered custom fluid architectural cursor with `"VIEW"` and `"DRAG"` morphing states, added social OpenGraph meta tags.
-- Dev server live on `http://localhost:5173/`.
+## Last Session (Convo 623208e2-820a-4eb8-a6d6-a0f80bf54fae)
+- Purged dead code and leftover template/prototype files (`ProjectModal.tsx`, `InquiryModal.tsx`, `ScheduleCallModal.tsx`, `ReviewsSection.tsx`, `testimonials.ts`, `MenuSandboxPage.tsx`, `App.css`, `src/assets/` (`react.svg`, `vite.svg`, `hero.png`), `test_bloom_hero.png`).
+- Removed `/menu-sandbox` route from `src/App.tsx` and pathname guard from `src/components/Navbar.tsx`.
+- Verified `npm run build` (`tsc -b && vite build`) passes cleanly in 8.01s.
 
 ## Current Blockers & Notes
-- Ready for Hasin's review. Form backend dispatch (Formspree / Telegram) and dead code purge remaining if desired. Zero remote pushes made.
+- Ready for Hasin's review. Form backend dispatch (Formspree / Telegram) and remote push/deploy remaining if desired. Zero remote pushes made.
