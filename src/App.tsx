@@ -28,7 +28,10 @@ export const App: React.FC = () => {
       gestureOrientation: 'vertical',
       smoothWheel: true,
       wheelMultiplier: 0.95,
-      touchInertiaExponent: 1.6,
+      syncTouch: true,
+      syncTouchLerp: 0.1,
+      touchInertiaExponent: 1.25,
+      touchMultiplier: 0.9,
       autoRaf: true,
     });
 

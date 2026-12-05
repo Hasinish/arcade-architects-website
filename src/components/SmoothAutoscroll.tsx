@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-const DEADZONE = 12;
-const MAX_DISTANCE = 320;
-const MAX_SPEED_PX_PER_SEC = 2200;
+const DEADZONE = 10;
+const MAX_DISTANCE = 280;
+const MAX_SPEED_PX_PER_SEC = 4200;
 
 export const SmoothAutoscroll: React.FC = () => {
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
@@ -34,8 +34,8 @@ export const SmoothAutoscroll: React.FC = () => {
       if (absDy > DEADZONE) {
         const sign = rawDy > 0 ? 1 : -1;
         const normalized = Math.min(1, (absDy - DEADZONE) / (MAX_DISTANCE - DEADZONE));
-        // Smooth quadratic ramp capped at MAX_SPEED_PX_PER_SEC
-        const speed = sign * Math.pow(normalized, 1.65) * MAX_SPEED_PX_PER_SEC;
+        // Smooth damped ramp capped at MAX_SPEED_PX_PER_SEC
+        const speed = sign * Math.pow(normalized, 1.35) * MAX_SPEED_PX_PER_SEC;
         const deltaY = speed * dt;
 
         const maxScroll = Math.max(
