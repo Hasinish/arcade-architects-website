@@ -242,14 +242,14 @@ export const ContactsPage: React.FC = () => {
                         >
                           {studioContactConfig.primaryEmail}
                         </a>{' '}
-                        or contact us via Telegram{' '}
+                        or message us on WhatsApp{' '}
                         <a
-                          href="https://t.me/hasin_business_bot"
+                          href={studioContactConfig.whatsappUrl}
                           target="_blank"
                           rel="noreferrer"
                           className="font-medium text-black underline underline-offset-4"
                         >
-                          @hasin_business_bot
+                          {studioContactConfig.phoneDisplay}
                         </a>.
                       </p>
                     </div>

@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useCinematicNavigation } from '../context/PageTransitionContext';
 import { useIntro } from '../context/IntroContext';
 import { EASE, gsap, setupGsap, useGSAP } from '../lib/gsap';
+import { studioContactConfig } from '../config/contact';
 
 interface NavbarProps {
   onOpenInquiry?: () => void;
@@ -404,23 +405,23 @@ export const Navbar: React.FC<NavbarProps> = () => {
 
           <div className="flex items-center gap-6">
             <a
-              href="https://instagram.com"
+              href={studioContactConfig.socials[0]?.url || 'https://www.facebook.com/profile.php?id=61558662402007'}
               target="_blank"
               rel="noreferrer"
               className="hover:text-white transition-colors"
             >
-              Instagram ↗
+              Facebook ↗
             </a>
             <a
-              href="https://t.me"
+              href={studioContactConfig.whatsappUrl}
               target="_blank"
               rel="noreferrer"
               className="hover:text-white transition-colors"
             >
-              Telegram ↗
+              WhatsApp ↗
             </a>
             <a
-              href="mailto:info@arcade-architects.com"
+              href={`mailto:${studioContactConfig.primaryEmail}`}
               className="hover:text-white transition-colors"
             >
               Email ↗
