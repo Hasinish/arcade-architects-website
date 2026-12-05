@@ -4,6 +4,10 @@ import { ArrowUpRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import { studioContactConfig } from '../config/contact';
 import { Footer } from '../components/Footer';
 
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim() || '';
+
+type SubmitState = 'idle' | 'submitting' | 'sent' | 'demo' | 'error';
+
 export const ContactsPage: React.FC = () => {
   const [formData, setFormData] = useState({
     name: '',
@@ -13,17 +17,49 @@ export const ContactsPage: React.FC = () => {
     message: '',
   });
 
-  const [formValidated, setFormValidated] = useState(false);
+  const [submitState, setSubmitState] = useState<SubmitState>('idle');
+  const [errorMsg, setErrorMsg] = useState<string>('');
   const [hoveredSocial, setHoveredSocial] = useState<number | null>(null);
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Validate inputs
     if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
       return;
     }
-    // Set honest validated state (does not pretend a fake network delivery happened)
-    setFormValidated(true);
+
+    if (!WEB3FORMS_KEY) {
+      setSubmitState('demo');
+      return;
+    }
+
+    setSubmitState('submitting');
+    setErrorMsg('');
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `Arcade Architects Inquiry: ${formData.subject} — ${formData.name}`,
+          from_name: 'Arcade Architects Website',
+          name: formData.name,
+          email: formData.email,
+          replyto: formData.email,
+          company: formData.organization || 'N/A',
+          inquiry_type: formData.subject,
+          message: formData.message,
+        }),
+      });
+      const json = (await res.json()) as { success?: boolean; message?: string };
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || 'Unable to dispatch inquiry.');
+      }
+      setSubmitState('sent');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Network error while sending inquiry.');
+      setSubmitState('error');
+    }
   };
 
   const handleScheduleClick = (e: React.MouseEvent) => {
@@ -210,28 +246,35 @@ export const ContactsPage: React.FC = () => {
                 transition={{ duration: 0.6, delay: 0.3, ease: [0.25, 1, 0.5, 1] }}
                 className="contact_form"
               >
-                {formValidated ? (
-                  /* Honest Non-Production Feedback Card (Zero fake submission claim) */
+                {submitState === 'sent' || submitState === 'demo' ? (
                   <div className="p-8 bg-white border border-[#2E2E2E]/15 space-y-5 animate-in fade-in duration-400">
                     <div className="flex items-center gap-3 text-[#2E2E2E]">
                       <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
                       <h3 className="text-xl font-normal">
-                        Form Inputs Validated
+                        {submitState === 'sent' ? 'Inquiry Dispatched' : 'Form Inputs Validated'}
                       </h3>
                     </div>
 
                     <div className="text-sm text-[#2E2E2E]/80 leading-relaxed space-y-3 font-normal border-y border-[#2E2E2E]/10 py-4">
-                      <p>
-                        Thank you, <span className="font-semibold text-black">{formData.name}</span>. All required fields have been successfully verified.
-                      </p>
-                      <div className="flex items-start gap-2.5 p-3.5 bg-[#F7F7F7] border border-[#2E2E2E]/10 text-xs text-[#2E2E2E]/70">
-                        <AlertCircle className="w-4 h-4 text-[#2E2E2E]/60 shrink-0 mt-0.5" />
-                        <div>
-                          <strong>Demo / Preview Notice:</strong> A live backend mail transmission service (such as Formspree, Resend, or EmailJS) is currently unconfigured. Your message has been validated locally in the browser but not dispatched to an external server.
-                        </div>
-                      </div>
+                      {submitState === 'sent' ? (
+                        <p>
+                          Thank you, <span className="font-semibold text-black">{formData.name}</span>. Your project brief has been delivered to our studio inbox and we will get back to you shortly.
+                        </p>
+                      ) : (
+                        <>
+                          <p>
+                            Thank you, <span className="font-semibold text-black">{formData.name}</span>. All required fields have been successfully verified.
+                          </p>
+                          <div className="flex items-start gap-2.5 p-3.5 bg-[#F7F7F7] border border-[#2E2E2E]/10 text-xs text-[#2E2E2E]/70">
+                            <AlertCircle className="w-4 h-4 text-[#2E2E2E]/60 shrink-0 mt-0.5" />
+                            <div>
+                              <strong>Preview Notice:</strong> Set <code className="font-mono">VITE_WEB3FORMS_ACCESS_KEY</code> to enable live email dispatch.
+                            </div>
+                          </div>
+                        </>
+                      )}
                       <p className="text-xs text-[#2E2E2E]/70">
-                        To initiate your project immediately, please forward your brief directly to{' '}
+                        Need an immediate response? Reach us directly at{' '}
                         <a
                           href={`mailto:${studioContactConfig.primaryEmail}?subject=${encodeURIComponent(
                             `Arcade Architects Inquiry: ${formData.subject} - ${formData.name}`
@@ -257,7 +300,8 @@ export const ContactsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => {
-                        setFormValidated(false);
+                        setSubmitState('idle');
+                        setErrorMsg('');
                         setFormData({
                           name: '',
                           email: '',
@@ -268,7 +312,7 @@ export const ContactsPage: React.FC = () => {
                       }}
                       className="text-xs uppercase tracking-[1.5px] font-medium text-[#2E2E2E] underline underline-offset-4 hover:opacity-60 cursor-pointer"
                     >
-                      Reset Form & Edit Fields
+                      Send Another Inquiry
                     </button>
                   </div>
                 ) : (
@@ -356,19 +400,27 @@ export const ContactsPage: React.FC = () => {
                       />
                     </div>
 
+                    {submitState === 'error' && errorMsg && (
+                      <div className="flex items-start gap-2.5 p-3.5 bg-red-50 border border-red-200 text-xs text-red-800">
+                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                        <span>{errorMsg}</span>
+                      </div>
+                    )}
+
                     {/* Bloom3D Double-Layer Sliding Submit Button */}
                     <div className="pt-3">
                       <button
                         type="submit"
-                        className="bloom-btn-wrap bloom-btn-black !h-[54px] w-full cursor-pointer"
+                        disabled={submitState === 'submitting'}
+                        className="bloom-btn-wrap bloom-btn-black !h-[54px] w-full cursor-pointer disabled:opacity-60"
                       >
                         <div className="btn-text-track">
                           <div className="btn-text-inner">
                             <span className="btn-label text-base font-normal">
-                              Submit Inquiry
+                              {submitState === 'submitting' ? 'Sending...' : 'Submit Inquiry'}
                             </span>
                             <span className="btn-label text-base font-normal">
-                              Submit Inquiry
+                              {submitState === 'submitting' ? 'Sending...' : 'Submit Inquiry'}
                             </span>
                           </div>
                         </div>
