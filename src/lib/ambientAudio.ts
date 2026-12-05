@@ -11,6 +11,8 @@ class AmbientAudioEngine {
   private stopTimer: ReturnType<typeof setTimeout> | null = null;
   private chirpTimer: ReturnType<typeof setTimeout> | null = null;
   private chirpGain: GainNode | null = null;
+  private trackEl: HTMLAudioElement | null = null;
+  private trackSource: MediaElementAudioSourceNode | null = null;
   private nodes: Array<{ stop?: () => void; disconnect: () => void }> = [];
 
   start() {
@@ -76,7 +78,7 @@ class AmbientAudioEngine {
 
     // Soft distant bird-chirp bus routed into analyser & master
     const chirpBus = ctx.createGain();
-    chirpBus.gain.setValueAtTime(0.65, now);
+    chirpBus.gain.setValueAtTime(0.95, now);
     const chirpFilter = ctx.createBiquadFilter();
     chirpFilter.type = 'lowpass';
     chirpFilter.frequency.setValueAtTime(3200, now);
@@ -84,7 +86,25 @@ class AmbientAudioEngine {
     chirpFilter.connect(analyser);
     this.chirpGain = chirpBus;
 
-    // Warm Cmaj9 / architectural ambient chord (C3, G3, B3, D4, E4)
+    // Soft ambient piano track (/assets/ambient.mp3) if present, else fallback warm synth pad
+    const track = new Audio('/assets/ambient.mp3');
+    track.loop = true;
+    track.preload = 'auto';
+    track.crossOrigin = 'anonymous';
+    this.trackEl = track;
+
+    const trackGain = ctx.createGain();
+    trackGain.gain.setValueAtTime(2.6, now); // ~0.14 final output after 0.055 master
+    const trackSrc = ctx.createMediaElementSource(track);
+    trackSrc.connect(trackGain);
+    trackGain.connect(analyser);
+    this.trackSource = trackSrc;
+
+    // Warm Cmaj9 fallback pad (plays only if /assets/ambient.mp3 is missing or fails to load)
+    const padBus = ctx.createGain();
+    padBus.gain.setValueAtTime(1.0, now);
+    padBus.connect(filter);
+
     const freqs = [130.81, 196.0, 246.94, 293.66, 329.63];
     const created: Array<{ stop?: () => void; disconnect: () => void }> = [
       master,
@@ -94,20 +114,31 @@ class AmbientAudioEngine {
       lfoGain,
       chirpBus,
       chirpFilter,
+      trackGain,
+      padBus,
     ];
 
-    freqs.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const voiceGain = ctx.createGain();
-      osc.type = idx === 0 ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-      osc.detune.setValueAtTime((idx - 2) * 3.5, now);
+    const startFallbackPad = () => {
+      if (!this.isPlaying || !this.ctx) return;
+      const t0 = this.ctx.currentTime;
+      freqs.forEach((freq, idx) => {
+        const osc = this.ctx!.createOscillator();
+        const voiceGain = this.ctx!.createGain();
+        osc.type = idx === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, t0);
+        osc.detune.setValueAtTime((idx - 2) * 3.5, t0);
+        voiceGain.gain.setValueAtTime(idx === 0 ? 0.35 : 0.16, t0);
+        osc.connect(voiceGain);
+        voiceGain.connect(padBus);
+        osc.start(t0);
+        created.push(osc, voiceGain);
+      });
+    };
 
-      voiceGain.gain.setValueAtTime(idx === 0 ? 0.35 : 0.16, now);
-      osc.connect(voiceGain);
-      voiceGain.connect(filter);
-      osc.start(now);
-      created.push(osc, voiceGain);
+    track.addEventListener('error', startFallbackPad, { once: true });
+    void track.play().catch(() => {
+      // If autoplay or file fetch fails, keep fallback pad ready
+      startFallbackPad();
     });
 
     this.nodes = created;
@@ -144,7 +175,7 @@ class AmbientAudioEngine {
       osc.frequency.exponentialRampToValueAtTime(f0 * 0.98, start + dur);
 
       env.gain.setValueAtTime(0.0001, start);
-      env.gain.linearRampToValueAtTime(0.14, start + dur * 0.28);
+      env.gain.linearRampToValueAtTime(0.22, start + dur * 0.28);
       env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
 
       osc.connect(env);
@@ -166,6 +197,18 @@ class AmbientAudioEngine {
     this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.45);
 
     this.stopTimer = setTimeout(() => {
+      if (this.trackEl) {
+        this.trackEl.pause();
+        this.trackEl.src = '';
+        this.trackEl = null;
+      }
+      try {
+        this.trackSource?.disconnect();
+      } catch {
+        // ignore
+      }
+      this.trackSource = null;
+
       this.nodes.forEach((n) => {
         try {
           n.stop?.();
