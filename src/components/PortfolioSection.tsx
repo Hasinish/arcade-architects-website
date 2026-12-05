@@ -60,15 +60,15 @@ export const PortfolioSection: React.FC = () => {
         <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 md:p-8 flex items-end justify-between gap-3 pointer-events-none z-10 overflow-hidden">
           {/* Left: Project Title with Expanding Underline */}
           <div className="flex flex-col items-start min-w-0 transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] translate-y-0 md:translate-y-8 md:group-hover:translate-y-0">
-            <h3 className="font-sans text-[15px] sm:text-[18px] md:text-[19px] font-medium tracking-[0.15px] text-white leading-snug">
+            <h3 className="font-sans text-[15px] sm:text-[18px] md:text-[19px] font-medium tracking-[0.15px] text-white leading-snug line-clamp-2">
               {project.title}
             </h3>
             <div className="w-0 md:group-hover:w-full h-[1.5px] bg-white transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] delay-75 mt-0.5" />
           </div>
 
           {/* Right: Location / Country */}
-          <div className="shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] translate-y-0 md:translate-y-8 md:group-hover:translate-y-0 text-right">
-            <span className="font-sans text-[13px] sm:text-[15px] md:text-[17px] font-normal text-white/90">
+          <div className="shrink-0 max-w-[42%] transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] translate-y-0 md:translate-y-8 md:group-hover:translate-y-0 text-right">
+            <span className="font-sans text-[13px] sm:text-[15px] md:text-[17px] font-normal text-white/90 block truncate">
               {project.location}
             </span>
           </div>

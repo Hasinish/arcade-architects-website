@@ -113,33 +113,33 @@ export const ProjectDetailPage: React.FC = () => {
                 {/* Swiss Architectural Specs Block */}
                 <div className="border-t border-[#2E2E2E]/15 divide-y divide-[#2E2E2E]/10 font-sans text-sm sm:text-base">
                   {project.year && (
-                    <div className="py-3.5 flex justify-between">
-                      <span className="text-[#2E2E2E]/60">Year</span>
-                      <span className="font-medium text-[#2E2E2E]">{project.year}</span>
+                    <div className="py-3.5 flex justify-between gap-4">
+                      <span className="text-[#2E2E2E]/60 shrink-0">Year</span>
+                      <span className="font-medium text-[#2E2E2E] text-right">{project.year}</span>
                     </div>
                   )}
                   {project.location && (
-                    <div className="py-3.5 flex justify-between">
-                      <span className="text-[#2E2E2E]/60">Location</span>
-                      <span className="font-medium text-[#2E2E2E]">{project.location}</span>
+                    <div className="py-3.5 flex justify-between gap-4">
+                      <span className="text-[#2E2E2E]/60 shrink-0">Location</span>
+                      <span className="font-medium text-[#2E2E2E] text-right">{project.location}</span>
                     </div>
                   )}
                   {(project.specs.type || project.subtitle) && (
-                    <div className="py-3.5 flex justify-between">
-                      <span className="text-[#2E2E2E]/60">Type of project</span>
-                      <span className="font-medium text-[#2E2E2E]">{project.specs.type || project.subtitle}</span>
+                    <div className="py-3.5 flex justify-between gap-4">
+                      <span className="text-[#2E2E2E]/60 shrink-0">Type of project</span>
+                      <span className="font-medium text-[#2E2E2E] text-right">{project.specs.type || project.subtitle}</span>
                     </div>
                   )}
                   {project.specs.area && (
-                    <div className="py-3.5 flex justify-between">
-                      <span className="text-[#2E2E2E]/60">Scale / Area</span>
-                      <span className="font-medium text-[#2E2E2E]">{project.specs.area}</span>
+                    <div className="py-3.5 flex justify-between gap-4">
+                      <span className="text-[#2E2E2E]/60 shrink-0">Scale / Area</span>
+                      <span className="font-medium text-[#2E2E2E] text-right">{project.specs.area}</span>
                     </div>
                   )}
                   {project.specs.status && (
-                    <div className="py-3.5 flex justify-between">
-                      <span className="text-[#2E2E2E]/60">Status</span>
-                      <span className="font-medium text-[#2E2E2E]">{project.specs.status}</span>
+                    <div className="py-3.5 flex justify-between gap-4">
+                      <span className="text-[#2E2E2E]/60 shrink-0">Status</span>
+                      <span className="font-medium text-[#2E2E2E] text-right">{project.specs.status}</span>
                     </div>
                   )}
                 </div>

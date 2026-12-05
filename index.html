@@ -18,11 +18,31 @@
     <meta name="twitter:description" content="Photorealistic 3D interior & exterior visualizations, luxury architectural design, and exhibition pavilions." />
     <meta name="twitter:image" content="https://arcadearchitects.vercel.app/assets/Exterior/Hazi%20Bari%20Project/1.jpg" />
     
-    <!-- Non-blocking Grotesque Fonts -->
+    <!-- LCP Poster Preload & Non-blocking Grotesque Fonts -->
+    <link rel="preload" href="/assets/hero-poster.jpg" as="image" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
+
+    <!-- Structured Data (ArchitectureFirm) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ArchitecturalStructure",
+        "name": "Arcade Architects",
+        "url": "https://arcadearchitects.vercel.app/",
+        "email": "a.architects21@gmail.com",
+        "telephone": "+8801673641140",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "House No-194 (Level-05B), Road No-01, Mohakhali DOHS",
+          "addressLocality": "Dhaka",
+          "postalCode": "1206",
+          "addressCountry": "BD"
+        }
+      }
+    </script>
   </head>
   <body class="bg-[#F7F7F7] text-[#2E2E2E] antialiased selection:bg-[#2E2E2E] selection:text-white overflow-x-clip">
     <script>

@@ -14,6 +14,8 @@ const FOOTER_SERVICES = [
   'Soil Test & Digital Survey',
 ];
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 interface FooterProps {
   onOpenInquiry?: () => void;
 }
@@ -223,7 +225,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
           {/* Bottom Bar: Copyright & Back to Top */}
           <div className="pt-8 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-normal text-[#898989]">
             <div>
-              © {new Date().getFullYear()} Arcade Architects. All rights reserved.
+              © {CURRENT_YEAR} Arcade Architects. All rights reserved.
             </div>
 
             <div className="flex items-center gap-6">
