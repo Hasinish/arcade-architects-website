@@ -241,7 +241,7 @@
 
 ## Last Session (Convo 623208e2-820a-4eb8-a6d6-a0f80bf54fae)
 - Fixed slow-network black images/video bug in `Preloader.tsx`, `IntroContext.tsx`, and `Hero.tsx` (real 0-100 download/decode progress before loader exits & Hero reveal plays, 30s slow-network cap, `hero-poster.jpg` video poster).
-- Added client-requested Footer Services discipline index & Studio Hours (`src/components/Footer.tsx`) wired to `studioContactConfig` and smooth curtain navigation.
+- Added client-requested Footer Services discipline index, Studio Hours, and verified client contact details (`+880 1673-641140`, WhatsApp `https://wa.me/8801673641140`, `a.architects21@gmail.com`) across `src/config/contact.ts`, `src/components/Footer.tsx`, and `src/components/FloatingActionDock.tsx`.
 - Built sleek Swiss monochrome `FloatingActionDock.tsx` (bottom-right collapsible `+` dock with Email, Book Call, and Direct Chat, hidden during preloader intro) and mounted in `src/App.tsx`.
 - Verified `npm run build` (`tsc -b && vite build`) passes cleanly in 1.58s.
 

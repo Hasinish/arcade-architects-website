@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp, Clock, Mail, MapPin } from 'lucide-react';
+import { ArrowUp, Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useCinematicNavigation } from '../context/PageTransitionContext';
 import { studioContactConfig } from '../config/contact';
 
@@ -134,6 +134,26 @@ export const Footer: React.FC<FooterProps> = ({ onOpenInquiry }) => {
                   Contacts
                 </div>
                 <ul className="space-y-3 text-[14px]">
+                  <li>
+                    <a
+                      href={studioContactConfig.phoneTel}
+                      className="inline-flex items-center gap-2 text-white/80 hover:text-white transition-colors"
+                    >
+                      <Phone className="w-3.5 h-3.5 shrink-0 text-white/50" />
+                      <span>{studioContactConfig.phoneDisplay}</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={studioContactConfig.whatsappUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 text-white/80 hover:text-white transition-colors"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5 shrink-0 text-white/50" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </li>
                   <li>
                     <a
                       href={`mailto:${studioContactConfig.primaryEmail}`}

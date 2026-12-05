@@ -52,15 +52,15 @@ export const FloatingActionDock: React.FC = () => {
         </button>
 
         <a
-          href="https://t.me/hasin_business_bot"
+          href={studioContactConfig.whatsappUrl}
           target="_blank"
           rel="noreferrer"
           onClick={() => setOpen(false)}
           className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-[#161616]/92 backdrop-blur-md text-white border border-white/15 shadow-lg hover:bg-[#2E2E2E] transition-colors"
-          aria-label="Direct Message"
+          aria-label="Chat on WhatsApp"
         >
           <span className="text-[11px] uppercase tracking-[1.4px] font-medium text-white/85 group-hover:text-white">
-            Direct Chat
+            WhatsApp
           </span>
           <MessageCircle className="w-4 h-4 text-white/90" />
         </a>
