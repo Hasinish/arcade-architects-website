@@ -9,6 +9,8 @@ class AmbientAudioEngine {
   private freqData: Uint8Array<ArrayBuffer> | null = null;
   private isPlaying = false;
   private stopTimer: ReturnType<typeof setTimeout> | null = null;
+  private chirpTimer: ReturnType<typeof setTimeout> | null = null;
+  private chirpGain: GainNode | null = null;
   private nodes: Array<{ stop?: () => void; disconnect: () => void }> = [];
 
   start() {
@@ -72,9 +74,27 @@ class AmbientAudioEngine {
     lfoGain.connect(filter.frequency);
     lfo.start(now);
 
+    // Soft distant bird-chirp bus routed into analyser & master (whisper-quiet)
+    const chirpBus = ctx.createGain();
+    chirpBus.gain.setValueAtTime(0.22, now);
+    const chirpFilter = ctx.createBiquadFilter();
+    chirpFilter.type = 'lowpass';
+    chirpFilter.frequency.setValueAtTime(3200, now);
+    chirpBus.connect(chirpFilter);
+    chirpFilter.connect(analyser);
+    this.chirpGain = chirpBus;
+
     // Warm Cmaj9 / architectural ambient chord (C3, G3, B3, D4, E4)
     const freqs = [130.81, 196.0, 246.94, 293.66, 329.63];
-    const created: Array<{ stop?: () => void; disconnect: () => void }> = [master, analyser, filter, lfo, lfoGain];
+    const created: Array<{ stop?: () => void; disconnect: () => void }> = [
+      master,
+      analyser,
+      filter,
+      lfo,
+      lfoGain,
+      chirpBus,
+      chirpFilter,
+    ];
 
     freqs.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
@@ -92,9 +112,53 @@ class AmbientAudioEngine {
 
     this.nodes = created;
     this.isPlaying = true;
+    this.scheduleChirp();
+  }
+
+  private scheduleChirp() {
+    if (!this.isPlaying || !this.ctx || !this.chirpGain) return;
+    const delayMs = 2600 + Math.random() * 4200;
+    this.chirpTimer = setTimeout(() => {
+      if (!this.isPlaying || !this.ctx || !this.chirpGain) return;
+      this.playSoftChirpCluster(this.ctx, this.chirpGain);
+      this.scheduleChirp();
+    }, delayMs);
+  }
+
+  private playSoftChirpCluster(ctx: AudioContext, dest: GainNode) {
+    const baseTime = ctx.currentTime + 0.02;
+    const notes = 2 + Math.floor(Math.random() * 2); // 2–3 gentle chirps
+    const baseFreq = 2100 + Math.random() * 1100;
+
+    for (let i = 0; i < notes; i++) {
+      const start = baseTime + i * (0.11 + Math.random() * 0.06);
+      const dur = 0.065 + Math.random() * 0.035;
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+
+      osc.type = 'sine';
+      const f0 = baseFreq * (0.94 + Math.random() * 0.12);
+      const fPeak = f0 * (1.18 + Math.random() * 0.16);
+      osc.frequency.setValueAtTime(f0, start);
+      osc.frequency.exponentialRampToValueAtTime(fPeak, start + dur * 0.55);
+      osc.frequency.exponentialRampToValueAtTime(f0 * 0.98, start + dur);
+
+      env.gain.setValueAtTime(0.0001, start);
+      env.gain.linearRampToValueAtTime(0.045, start + dur * 0.28);
+      env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+      osc.connect(env);
+      env.connect(dest);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+    }
   }
 
   stop() {
+    if (this.chirpTimer) {
+      clearTimeout(this.chirpTimer);
+      this.chirpTimer = null;
+    }
     if (!this.ctx || !this.masterGain || !this.isPlaying) return;
     const now = this.ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
@@ -113,6 +177,7 @@ class AmbientAudioEngine {
       this.nodes = [];
       this.masterGain = null;
       this.analyser = null;
+      this.chirpGain = null;
       this.freqData = null;
       this.isPlaying = false;
     }, 500);
