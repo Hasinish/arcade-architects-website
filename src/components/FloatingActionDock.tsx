@@ -27,13 +27,13 @@ export const FloatingActionDock: React.FC = () => {
         <a
           href={`mailto:${studioContactConfig.primaryEmail}`}
           onClick={() => setOpen(false)}
-          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-[#161616]/92 backdrop-blur-md text-white border border-white/15 shadow-lg hover:bg-[#2E2E2E] transition-colors"
+          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-[#161616] text-white border border-white/70 shadow-[0_6px_20px_rgba(0,0,0,0.45)] hover:bg-[#2E2E2E] transition-colors"
           aria-label="Email Studio"
         >
-          <span className="text-[11px] uppercase tracking-[1.4px] font-medium text-white/85 group-hover:text-white">
+          <span className="text-[11px] uppercase tracking-[1.4px] font-medium text-white">
             Email
           </span>
-          <Mail className="w-4 h-4 text-white/90" />
+          <Mail className="w-4 h-4 text-white" />
         </a>
 
         <button
@@ -42,13 +42,13 @@ export const FloatingActionDock: React.FC = () => {
             setOpen(false);
             navigateWithCurtain('/contacts');
           }}
-          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-[#161616]/92 backdrop-blur-md text-white border border-white/15 shadow-lg hover:bg-[#2E2E2E] transition-colors cursor-pointer"
+          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-[#161616] text-white border border-white/70 shadow-[0_6px_20px_rgba(0,0,0,0.45)] hover:bg-[#2E2E2E] transition-colors cursor-pointer"
           aria-label="Schedule Consultation"
         >
-          <span className="text-[11px] uppercase tracking-[1.4px] font-medium text-white/85 group-hover:text-white">
+          <span className="text-[11px] uppercase tracking-[1.4px] font-medium text-white">
             Book Call
           </span>
-          <Calendar className="w-4 h-4 text-white/90" />
+          <Calendar className="w-4 h-4 text-white" />
         </button>
 
         <a
@@ -56,13 +56,13 @@ export const FloatingActionDock: React.FC = () => {
           target="_blank"
           rel="noreferrer"
           onClick={() => setOpen(false)}
-          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-[#161616]/92 backdrop-blur-md text-white border border-white/15 shadow-lg hover:bg-[#2E2E2E] transition-colors"
+          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-[#161616] text-white border border-white/70 shadow-[0_6px_20px_rgba(0,0,0,0.45)] hover:bg-[#2E2E2E] transition-colors"
           aria-label="Chat on WhatsApp"
         >
-          <span className="text-[11px] uppercase tracking-[1.4px] font-medium text-white/85 group-hover:text-white">
+          <span className="text-[11px] uppercase tracking-[1.4px] font-medium text-white">
             WhatsApp
           </span>
-          <MessageCircle className="w-4 h-4 text-white/90" />
+          <MessageCircle className="w-4 h-4 text-white" />
         </a>
       </div>
 
@@ -72,7 +72,7 @@ export const FloatingActionDock: React.FC = () => {
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={open ? 'Close quick actions' : 'Open quick actions'}
-        className="w-11 h-11 rounded-full bg-[#161616]/92 backdrop-blur-md text-white border border-white/20 shadow-xl flex items-center justify-center hover:bg-[#2E2E2E] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+        className="w-11 h-11 rounded-full bg-[#161616] text-white border border-white/75 shadow-[0_8px_24px_rgba(0,0,0,0.5)] flex items-center justify-center hover:bg-[#2E2E2E] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
       >
         {open ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
       </button>
