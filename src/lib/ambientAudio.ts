@@ -53,17 +53,26 @@ class AmbientAudioEngine {
     }
   }
 
-  start() {
-    if (typeof window === 'undefined') return;
+  async start(): Promise<boolean> {
+    if (typeof window === 'undefined') return false;
     this.ensureTrack();
 
     if (this.trackEl) {
       this.trackEl.volume = MUSIC_VOLUME;
-      if (this.trackEl.paused) {
-        void this.trackEl.play().catch(() => {});
+      if (!this.trackEl.paused) {
+        this.isPlaying = true;
+        return true;
+      }
+      try {
+        await this.trackEl.play();
+        this.isPlaying = true;
+        return true;
+      } catch {
+        this.isPlaying = false;
+        return false;
       }
     }
-    this.isPlaying = true;
+    return false;
   }
 
   stop() {

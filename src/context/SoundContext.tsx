@@ -27,22 +27,26 @@ export const SoundProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     });
   }, []);
 
-  // Browser autoplay policy: unlock Web Audio + HTMLAudio on user activation events
+  // Browser autoplay policy: keep trying on click/touch/scroll/key until audio actually unlocks
   useEffect(() => {
-    const unlockOnGesture = () => {
-      if (!isMutedRef.current) {
-        ambientAudio.start();
+    const events = ['click', 'pointerup', 'touchstart', 'touchend', 'keydown', 'wheel'] as const;
+
+    const cleanup = () => {
+      events.forEach((ev) => window.removeEventListener(ev, unlockOnGesture));
+    };
+
+    const unlockOnGesture = async () => {
+      if (isMutedRef.current) return;
+      const started = await ambientAudio.start();
+      if (started) {
+        cleanup();
       }
     };
 
-    window.addEventListener('click', unlockOnGesture, { passive: true });
-    window.addEventListener('touchend', unlockOnGesture, { passive: true });
-    window.addEventListener('keydown', unlockOnGesture, { passive: true });
+    events.forEach((ev) => window.addEventListener(ev, unlockOnGesture, { passive: true }));
 
     return () => {
-      window.removeEventListener('click', unlockOnGesture);
-      window.removeEventListener('touchend', unlockOnGesture);
-      window.removeEventListener('keydown', unlockOnGesture);
+      cleanup();
       ambientAudio.stop();
     };
   }, []);
