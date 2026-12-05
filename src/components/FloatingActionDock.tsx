@@ -15,7 +15,7 @@ export const FloatingActionDock: React.FC = () => {
 
   return (
     <div
-      className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-[890] flex flex-col items-end gap-2.5"
+      className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-[890] flex flex-col items-end gap-2.5 mix-blend-difference text-white"
       aria-label="Quick Studio Actions"
     >
       {/* Expandable Action Buttons */}
@@ -27,13 +27,13 @@ export const FloatingActionDock: React.FC = () => {
         <a
           href={`mailto:${studioContactConfig.primaryEmail}`}
           onClick={() => setOpen(false)}
-          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-[#161616] text-white border border-white/70 shadow-[0_6px_20px_rgba(0,0,0,0.45)] hover:bg-[#2E2E2E] transition-colors"
+          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-transparent text-white border border-white/85 hover:bg-white hover:text-black transition-colors"
           aria-label="Email Studio"
         >
-          <span className="text-[11px] uppercase tracking-[1.4px] font-medium text-white">
+          <span className="text-[11px] uppercase tracking-[1.4px] font-medium">
             Email
           </span>
-          <Mail className="w-4 h-4 text-white" />
+          <Mail className="w-4 h-4" />
         </a>
 
         <button
@@ -42,13 +42,13 @@ export const FloatingActionDock: React.FC = () => {
             setOpen(false);
             navigateWithCurtain('/contacts');
           }}
-          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-[#161616] text-white border border-white/70 shadow-[0_6px_20px_rgba(0,0,0,0.45)] hover:bg-[#2E2E2E] transition-colors cursor-pointer"
+          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-transparent text-white border border-white/85 hover:bg-white hover:text-black transition-colors cursor-pointer"
           aria-label="Schedule Consultation"
         >
-          <span className="text-[11px] uppercase tracking-[1.4px] font-medium text-white">
+          <span className="text-[11px] uppercase tracking-[1.4px] font-medium">
             Book Call
           </span>
-          <Calendar className="w-4 h-4 text-white" />
+          <Calendar className="w-4 h-4" />
         </button>
 
         <a
@@ -56,13 +56,13 @@ export const FloatingActionDock: React.FC = () => {
           target="_blank"
           rel="noreferrer"
           onClick={() => setOpen(false)}
-          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-[#161616] text-white border border-white/70 shadow-[0_6px_20px_rgba(0,0,0,0.45)] hover:bg-[#2E2E2E] transition-colors"
+          className="group flex items-center gap-2.5 h-10 pl-3.5 pr-3 rounded-full bg-transparent text-white border border-white/85 hover:bg-white hover:text-black transition-colors"
           aria-label="Chat on WhatsApp"
         >
-          <span className="text-[11px] uppercase tracking-[1.4px] font-medium text-white">
+          <span className="text-[11px] uppercase tracking-[1.4px] font-medium">
             WhatsApp
           </span>
-          <MessageCircle className="w-4 h-4 text-white" />
+          <MessageCircle className="w-4 h-4" />
         </a>
       </div>
 
@@ -72,7 +72,7 @@ export const FloatingActionDock: React.FC = () => {
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={open ? 'Close quick actions' : 'Open quick actions'}
-        className="w-11 h-11 rounded-full bg-[#161616] text-white border border-white/75 shadow-[0_8px_24px_rgba(0,0,0,0.5)] flex items-center justify-center hover:bg-[#2E2E2E] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+        className="w-11 h-11 rounded-full bg-transparent text-white border border-white/90 flex items-center justify-center hover:bg-white hover:text-black hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
       >
         {open ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
       </button>
