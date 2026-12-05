@@ -3,6 +3,19 @@ import React, { useEffect, useRef, useState } from 'react';
 const TRACK_PADDING = 6;
 const MIN_THUMB_HEIGHT = 36;
 
+const scrollToImmediate = (y: number) => {
+  const lenis = (
+    window as unknown as {
+      lenis?: { scrollTo: (target: number, opts?: { immediate?: boolean }) => void };
+    }
+  ).lenis;
+  if (lenis) {
+    lenis.scrollTo(y, { immediate: true });
+  } else {
+    window.scrollTo({ top: y, behavior: 'auto' });
+  }
+};
+
 /**
  * Custom viewport-right scrollbar thumb with a 100% transparent track,
  * real `mix-blend-mode: difference` negative white compositing, and
@@ -122,7 +135,7 @@ export const NegativeScrollbar: React.FC = () => {
         Math.max(0, (e.clientY - TRACK_PADDING - thumbHeight / 2) / scrollRangePx)
       );
       initialScrollY = targetProgress * maxScroll;
-      window.scrollTo({ top: initialScrollY, behavior: 'auto' });
+      scrollToImmediate(initialScrollY);
     }
 
     dragRef.current = {
@@ -145,7 +158,7 @@ export const NegativeScrollbar: React.FC = () => {
       maxScroll,
       Math.max(0, dragRef.current.startScrollY + (deltaY / scrollRangePx) * maxScroll)
     );
-    window.scrollTo({ top: nextScrollY, behavior: 'auto' });
+    scrollToImmediate(nextScrollY);
   };
 
   const handlePointerUpOrCancel = (e: React.PointerEvent<HTMLDivElement>) => {
