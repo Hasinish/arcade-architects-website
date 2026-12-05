@@ -249,5 +249,8 @@
   - Verified `npm run build` (`tsc -b && vite build`) passes cleanly in 4.14s.
 
 ## Current Blockers & Notes
-- Sanity CMS (`qzcb7k4c/production`) is seeded with all 10 projects + assets, `.env` is configured locally (gitignored), and Sanity Studio is deployed live at `https://arcade-architects.sanity.studio/`.
-- Remaining if desired: commit & push the Sanity integration, add production domain to Sanity CORS origins when deployed, and wire contact form backend dispatch in `src/pages/ContactsPage.tsx`.
+- **LIVE IN PRODUCTION**:
+  - Website: `https://arcadearchitects.vercel.app/` (auto-deploys from `Hasinish/arcade-architects-website` `main`, env vars `VITE_SANITY_PROJECT_ID=qzcb7k4c` and `VITE_SANITY_DATASET=production` configured, `vercel.json` SPA rewrites active).
+  - Sanity Studio CMS: `https://arcade-architects.sanity.studio/` (`qzcb7k4c/production`, seeded with all 10 projects, CORS allowed for `https://arcadearchitects.vercel.app` and `http://localhost:5173`).
+  - Secrets backed up & `git-crypt` encrypted in `Hasinish/my-project-secrets` (`eeb1d41`).
+- Remaining if desired later: wire contact form backend dispatch in `src/pages/ContactsPage.tsx`.
