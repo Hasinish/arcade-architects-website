@@ -1,5 +1,6 @@
 # Session Summary — 2026-12-05 (Convo 623208e2-820a-4eb8-a6d6-a0f80bf54fae)
-- Purged dead code and leftover files (`ProjectModal.tsx`, `InquiryModal.tsx`, `ScheduleCallModal.tsx`, `ReviewsSection.tsx`, `testimonials.ts`, `MenuSandboxPage.tsx`, `App.css`, `src/assets/`, `test_bloom_hero.png`), cleaned `/menu-sandbox` references from `App.tsx` and `Navbar.tsx`, and verified `npm run build` (`8.01s`).
+- Purged dead code and leftover files (`ProjectModal.tsx`, `InquiryModal.tsx`, `ScheduleCallModal.tsx`, `ReviewsSection.tsx`, `testimonials.ts`, `MenuSandboxPage.tsx`, `App.css`, `src/assets/`, `test_bloom_hero.png`), cleaned `/menu-sandbox` references, and pushed to `origin/main` (`ff05889`).
+- Integrated Sanity CMS (`src/lib/sanity.ts`, `src/hooks/useProjects.ts`, `PortfolioSection.tsx`, `ProjectDetailPage.tsx`) with `@sanity/orderable-document-list` drag-and-drop serial reordering in `sanity/`, `.env.example`, and `scripts/seed-sanity.mjs`; seeded all 10 projects into `qzcb7k4c/production` and deployed Sanity Studio live at `https://arcade-architects.sanity.studio/`.
 
 # Session Summary — 2026-11-23 (Part 34: Infinite Draggable Architectural Services Gallery Redesign)
 - **Redesigned Studio Disciplines into an Infinite Draggable Architectural Filmstrip ([`src/components/ServicesSection.tsx`](file:///d:/Arcade%20Architects%20Website/src/components/ServicesSection.tsx))**:

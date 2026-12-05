@@ -1,16 +1,29 @@
 import React from 'react';
 import { useCinematicNavigation } from '../context/PageTransitionContext';
 import type { Project } from '../types';
-import { projects } from '../data/projects';
+import { useProjects } from '../hooks/useProjects';
+
+function chunkAlternatingRows(items: Project[]): Array<{ items: Project[]; cols: 2 | 3 }> {
+  const rows: Array<{ items: Project[]; cols: 2 | 3 }> = [];
+  let index = 0;
+  let useTwo = true;
+
+  while (index < items.length) {
+    const cols: 2 | 3 = useTwo ? 2 : 3;
+    rows.push({ items: items.slice(index, index + cols), cols });
+    index += cols;
+    useTwo = !useTwo;
+  }
+
+  return rows;
+}
 
 export const PortfolioSection: React.FC = () => {
   const { navigateWithCurtain } = useCinematicNavigation();
+  const { projects } = useProjects();
 
-  // Group projects into alternating rows matching Bloom3D: 2, 3, 2, 3
-  const row1 = projects.slice(0, 2);
-  const row2 = projects.slice(2, 5);
-  const row3 = projects.slice(5, 7);
-  const row4 = projects.slice(7, 10);
+  // Group projects into alternating rows matching Bloom3D: 2, 3, 2, 3...
+  const rows = chunkAlternatingRows(projects);
 
   const renderProjectCard = (project: Project) => {
     return (
@@ -119,33 +132,21 @@ export const PortfolioSection: React.FC = () => {
 
       {/* Architectural Grid with Comfortable Breathing Room & Rounded Frames (-mt-px eliminates SVG subpixel seam) */}
       <div className="relative z-20 -mt-px w-full bg-[#F7F7F7] px-4 sm:px-8 md:px-12 pb-16 md:pb-24">
-        {/* Row 1: Dual 50% Cards */}
-        {row1.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 md:gap-5 mb-3 sm:mb-4 md:mb-5">
-            {row1.map(renderProjectCard)}
-          </div>
-        )}
-
-        {/* Row 2: Triple 33.3% Cards */}
-        {row2.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 md:gap-5 mb-3 sm:mb-4 md:mb-5">
-            {row2.map(renderProjectCard)}
-          </div>
-        )}
-
-        {/* Row 3: Dual 50% Cards */}
-        {row3.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 md:gap-5 mb-3 sm:mb-4 md:mb-5">
-            {row3.map(renderProjectCard)}
-          </div>
-        )}
-
-        {/* Row 4: Triple 33.3% Cards */}
-        {row4.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 md:gap-5">
-            {row4.map(renderProjectCard)}
-          </div>
-        )}
+        {rows.map((row, rowIndex) => {
+          const isLast = rowIndex === rows.length - 1;
+          const gridClass =
+            row.cols === 2
+              ? 'grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 md:gap-5'
+              : 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 md:gap-5';
+          return (
+            <div
+              key={row.items.map((p) => p.id).join('-')}
+              className={`${gridClass}${isLast ? '' : ' mb-3 sm:mb-4 md:mb-5'}`}
+            >
+              {row.items.map(renderProjectCard)}
+            </div>
+          );
+        })}
       </div>
     </section>
   );

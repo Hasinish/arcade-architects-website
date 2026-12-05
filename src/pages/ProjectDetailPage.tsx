@@ -2,32 +2,34 @@ import React, { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { useCinematicNavigation } from '../context/PageTransitionContext';
-import { projects } from '../data/projects';
+import { useProjects } from '../hooks/useProjects';
 import { Footer } from '../components/Footer';
 
 export const ProjectDetailPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
   const { navigateWithCurtain } = useCinematicNavigation();
+  const { projects, isLoading } = useProjects();
 
   // Find current project
   const currentIndex = projects.findIndex((p) => p.id === projectId);
   const project = currentIndex !== -1 ? projects[currentIndex] : null;
 
   // Next 2 projects for the Bloom3D bottom navigation section
-  const nextProjects = project
-    ? [
-        projects[(currentIndex + 1) % projects.length],
-        projects[(currentIndex + 2) % projects.length],
-      ]
-    : [];
+  const nextProjects =
+    project && projects.length > 1
+      ? [
+          projects[(currentIndex + 1) % projects.length],
+          projects[(currentIndex + 2) % projects.length],
+        ]
+      : [];
 
   useEffect(() => {
-    if (!project) {
-      // If project not found, redirect to home or 404
+    if (!isLoading && !project) {
+      // If project not found after data loads, redirect to home
       navigate('/', { replace: true });
     }
-  }, [project, navigate]);
+  }, [isLoading, project, navigate]);
 
   if (!project) return null;
 

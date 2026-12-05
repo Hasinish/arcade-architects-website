@@ -8,9 +8,13 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+sanity/node_modules
+sanity/dist
+sanity/.sanity
 dist
 dist-ssr
 *.local
+.env
 
 # Raw client archives
 Resources/

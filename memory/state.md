@@ -240,9 +240,14 @@
     - [x] Verified via Playwright end-to-end automation (`scripts/test_navigation_and_contacts.py`): all 4 gallery images verified (`complete: true`, `width > 0`), cross-page Portfolio scroll verified (`scrollY=880`), Services scroll verified (`scrollY=4064`), About scroll verified (`scrollY=5063`), Contacts navigation verified. Clean production build in 2.13s. ZERO remote pushes.
 
 ## Last Session (Convo 623208e2-820a-4eb8-a6d6-a0f80bf54fae)
-- Purged dead code and leftover template/prototype files (`ProjectModal.tsx`, `InquiryModal.tsx`, `ScheduleCallModal.tsx`, `ReviewsSection.tsx`, `testimonials.ts`, `MenuSandboxPage.tsx`, `App.css`, `src/assets/` (`react.svg`, `vite.svg`, `hero.png`), `test_bloom_hero.png`).
-- Removed `/menu-sandbox` route from `src/App.tsx` and pathname guard from `src/components/Navbar.tsx`.
-- Verified `npm run build` (`tsc -b && vite build`) passes cleanly in 8.01s.
+- Purged dead code and leftover template/prototype files (`ProjectModal.tsx`, `InquiryModal.tsx`, `ScheduleCallModal.tsx`, `ReviewsSection.tsx`, `testimonials.ts`, `MenuSandboxPage.tsx`, `App.css`, `src/assets/`, `test_bloom_hero.png`) and pushed (`ff05889`).
+- Integrated Sanity CMS for dynamic Portfolio project management + drag-and-drop serial reordering:
+  - Installed `@sanity/client` and `@sanity/image-url`.
+  - Built `src/lib/sanity.ts` and `src/hooks/useProjects.ts` (GROQ query ordered by `orderRank asc`, module-level cache, automatic fallback to static `src/data/projects.ts` when `VITE_SANITY_PROJECT_ID` is unset).
+  - Wired `src/components/PortfolioSection.tsx` (dynamic 2-3-2-3 alternating row chunking for any number of projects) and `src/pages/ProjectDetailPage.tsx` (waits for Sanity load before 404 redirect).
+  - Added Sanity Studio (`sanity/sanity.config.ts`, `sanity/schemaTypes/project.ts` with `@sanity/orderable-document-list`), `.env.example`, and one-time migration script `scripts/seed-sanity.mjs`.
+  - Verified `npm run build` (`tsc -b && vite build`) passes cleanly in 4.14s.
 
 ## Current Blockers & Notes
-- Ready for Hasin's review. Form backend dispatch (Formspree / Telegram) and remote push/deploy remaining if desired. Zero remote pushes made.
+- Sanity CMS (`qzcb7k4c/production`) is seeded with all 10 projects + assets, `.env` is configured locally (gitignored), and Sanity Studio is deployed live at `https://arcade-architects.sanity.studio/`.
+- Remaining if desired: commit & push the Sanity integration, add production domain to Sanity CORS origins when deployed, and wire contact form backend dispatch in `src/pages/ContactsPage.tsx`.
