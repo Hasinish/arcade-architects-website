@@ -18,13 +18,21 @@
     <meta name="twitter:description" content="Photorealistic 3D interior & exterior visualizations, luxury architectural design, and exhibition pavilions." />
     <meta name="twitter:image" content="https://arcadearchitects.vercel.app/assets/Exterior/Hazi%20Bari%20Project/1.jpg" />
     
-    <!-- Clean Grotesque Fonts -->
+    <!-- Non-blocking Grotesque Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
   </head>
   <body class="bg-[#F7F7F7] text-[#2E2E2E] antialiased selection:bg-[#2E2E2E] selection:text-white overflow-x-clip">
-    <div id="root"></div>
+    <div id="root">
+      <div style="position:fixed;inset:0;background:#F7F7F7;color:#2E2E2E;display:flex;align-items:flex-end;padding:24px;font-family:Archivo,system-ui,sans-serif;">
+        <div style="display:flex;align-items:flex-end;gap:12px;">
+          <span style="font-size:clamp(2.25rem,4.5vw,4rem);line-height:0.85;font-weight:500;letter-spacing:-0.04em;font-variant-numeric:tabular-nums;">0</span>
+          <span style="margin-bottom:4px;font-size:10px;font-weight:500;letter-spacing:0.22em;color:#595959;text-transform:uppercase;">ARCADE ARCHITECTS</span>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

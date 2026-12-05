@@ -162,9 +162,9 @@ export const Preloader: React.FC<PreloaderProps> = ({
 
         const assetTasks: Promise<unknown>[] = [
           document.fonts.ready,
-          waitForUrl('/assets/hero-poster.jpg', 25000),
-          waitForHeroVideoFrame(25000),
-          ...otherImgs.map((img) => waitForImage(img, 25000)),
+          waitForUrl('/assets/hero-poster.jpg', 15000),
+          waitForHeroVideoFrame(3500),
+          ...otherImgs.map((img) => waitForImage(img, 15000)),
         ];
 
         const total = assetTasks.length;
