@@ -1,19 +1,40 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+
+const TRACK_PADDING = 6;
+const MIN_THUMB_HEIGHT = 36;
 
 /**
- * Custom viewport-right scrollbar thumb with a 100% transparent track
- * and real `mix-blend-mode: difference` negative white compositing.
+ * Custom viewport-right scrollbar thumb with a 100% transparent track,
+ * real `mix-blend-mode: difference` negative white compositing, and
+ * full pointer drag / track-click scrubbing for users without a mouse wheel.
  */
 export const NegativeScrollbar: React.FC = () => {
+  const trackRef = useRef<HTMLDivElement | null>(null);
   const thumbRef = useRef<HTMLDivElement | null>(null);
+  const metricsRef = useRef({
+    maxScroll: 0,
+    thumbHeight: 48,
+    usableHeight: 0,
+  });
+  const dragRef = useRef<{
+    active: boolean;
+    pointerId: number;
+    startY: number;
+    startScrollY: number;
+  }>({
+    active: false,
+    pointerId: -1,
+    startY: 0,
+    startScrollY: 0,
+  });
+  const [isScrollable, setIsScrollable] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
     const thumb = thumbRef.current;
     if (!thumb) return;
 
     let rafId = 0;
-    const TRACK_PADDING = 6;
-    const MIN_THUMB_HEIGHT = 36;
 
     const updateThumb = () => {
       rafId = 0;
@@ -27,6 +48,8 @@ export const NegativeScrollbar: React.FC = () => {
 
       if (maxScroll <= 2 || isScrollLocked) {
         thumb.style.opacity = '0';
+        metricsRef.current = { maxScroll: 0, thumbHeight: 48, usableHeight: 0 };
+        setIsScrollable(false);
         return;
       }
 
@@ -37,6 +60,9 @@ export const NegativeScrollbar: React.FC = () => {
       );
       const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
       const y = TRACK_PADDING + progress * (usableHeight - thumbHeight);
+
+      metricsRef.current = { maxScroll, thumbHeight, usableHeight };
+      setIsScrollable(true);
 
       thumb.style.opacity = '1';
       thumb.style.height = `${thumbHeight}px`;
@@ -72,13 +98,86 @@ export const NegativeScrollbar: React.FC = () => {
     };
   }, []);
 
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const { maxScroll, thumbHeight, usableHeight } = metricsRef.current;
+    if (maxScroll <= 2 || e.button !== 0) return;
+
+    e.preventDefault();
+    const track = trackRef.current;
+    if (track) {
+      track.setPointerCapture(e.pointerId);
+    }
+
+    const scrollRangePx = Math.max(1, usableHeight - thumbHeight);
+    const currentProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    const thumbTop = TRACK_PADDING + currentProgress * scrollRangePx;
+    const thumbBottom = thumbTop + thumbHeight;
+
+    let initialScrollY = window.scrollY;
+
+    // Clicking outside the thumb jumps the viewport to that position before dragging
+    if (e.clientY < thumbTop || e.clientY > thumbBottom) {
+      const targetProgress = Math.min(
+        1,
+        Math.max(0, (e.clientY - TRACK_PADDING - thumbHeight / 2) / scrollRangePx)
+      );
+      initialScrollY = targetProgress * maxScroll;
+      window.scrollTo({ top: initialScrollY, behavior: 'auto' });
+    }
+
+    dragRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startY: e.clientY,
+      startScrollY: initialScrollY,
+    };
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId) return;
+    const { maxScroll, thumbHeight, usableHeight } = metricsRef.current;
+    if (maxScroll <= 2) return;
+
+    const scrollRangePx = Math.max(1, usableHeight - thumbHeight);
+    const deltaY = e.clientY - dragRef.current.startY;
+    const nextScrollY = Math.min(
+      maxScroll,
+      Math.max(0, dragRef.current.startScrollY + (deltaY / scrollRangePx) * maxScroll)
+    );
+    window.scrollTo({ top: nextScrollY, behavior: 'auto' });
+  };
+
+  const handlePointerUpOrCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId) return;
+    dragRef.current.active = false;
+    setIsDragging(false);
+    const track = trackRef.current;
+    if (track && track.hasPointerCapture(e.pointerId)) {
+      track.releasePointerCapture(e.pointerId);
+    }
+  };
+
   return (
     <div
-      ref={thumbRef}
+      ref={trackRef}
       aria-hidden="true"
       data-negative-scrollbar
-      className="fixed top-0 right-1.5 z-[955] w-[4px] rounded-full bg-white hero-negative pointer-events-none transition-opacity duration-200"
-      style={{ opacity: 0, height: '48px', willChange: 'transform, height, opacity' }}
-    />
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUpOrCancel}
+      onPointerCancel={handlePointerUpOrCancel}
+      className={`group fixed top-0 right-0 bottom-0 z-[955] w-4 select-none touch-none hero-negative ${
+        isScrollable ? 'pointer-events-auto' : 'pointer-events-none'
+      } ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+    >
+      <div
+        ref={thumbRef}
+        className={`absolute top-0 right-1.5 rounded-full bg-white pointer-events-none transition-[opacity,width] duration-200 ${
+          isDragging ? 'w-[6px]' : 'w-[4px] group-hover:w-[6px]'
+        }`}
+        style={{ opacity: 0, height: '48px', willChange: 'transform, height, opacity, width' }}
+      />
+    </div>
   );
 };

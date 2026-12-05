@@ -66,19 +66,33 @@ export const FloatingActionDock: React.FC = () => {
   const glassPill =
     'bg-[#161616]/55 backdrop-blur-xl backdrop-saturate-150 text-white border border-white/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_24px_rgba(0,0,0,0.22)] hover:bg-[#161616]/75 hover:border-white/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 transition-all duration-200';
 
+  const dockPositionStyle = {
+    bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.25rem)',
+    right: 'calc(env(safe-area-inset-right, 0px) + 1.25rem)',
+  };
+
   return (
-    <div
-      ref={dockRef}
-      role="region"
-      aria-label="Quick Studio Actions"
-      style={{
-        bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.25rem)',
-        right: 'calc(env(safe-area-inset-right, 0px) + 1.25rem)',
-      }}
-      className={`fixed z-[890] flex flex-col items-end gap-2.5 transition-all duration-300 ${
-        isVisible ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-90 pointer-events-none'
-      }`}
-    >
+    <>
+      {isVisible && !hasClicked && !open && (
+        <div
+          aria-hidden="true"
+          style={dockPositionStyle}
+          className="fixed z-[889] w-11 h-11 rounded-full pointer-events-none hero-negative"
+        >
+          <span className="absolute inset-0 rounded-full bg-current/15" />
+          <span className="absolute inset-0 rounded-full bg-current/25 border border-current/45 animate-ping" />
+        </div>
+      )}
+
+      <div
+        ref={dockRef}
+        role="region"
+        aria-label="Quick Studio Actions"
+        style={dockPositionStyle}
+        className={`fixed z-[890] flex flex-col items-end gap-2.5 transition-all duration-300 ${
+          isVisible ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-90 pointer-events-none'
+        }`}
+      >
       {/* Expandable Action Buttons */}
       {open && (
         <div className="flex flex-col items-end gap-2">
@@ -136,16 +150,11 @@ export const FloatingActionDock: React.FC = () => {
         aria-label={open ? 'Close quick actions' : 'Open quick actions'}
         className={`relative w-11 h-11 rounded-full flex items-center justify-center active:scale-95 cursor-pointer ${glassPill}`}
       >
-        {isVisible && !hasClicked && !open && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-full bg-white/25 border border-white/50 animate-ping"
-          />
-        )}
         <span className="relative z-10 flex items-center justify-center">
           {open ? <X className="w-4 h-4 text-white" /> : <Plus className="w-4 h-4 text-white" />}
         </span>
       </button>
     </div>
+    </>
   );
 };
