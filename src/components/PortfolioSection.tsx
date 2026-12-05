@@ -51,22 +51,22 @@ export const PortfolioSection: React.FC = () => {
         {/* Ambient Dark Overlay */}
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition-colors duration-500 ease-out pointer-events-none" />
 
-        {/* Bottom Ambient Dark Gradient for Legibility */}
-        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/75 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400 ease-out pointer-events-none" />
+        {/* Bottom Ambient Dark Gradient for Legibility (always visible on mobile, hover-revealed on desktop) */}
+        <div className="absolute inset-x-0 bottom-0 h-36 sm:h-44 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-400 ease-out pointer-events-none" />
 
-        {/* Bottom Project Details (Slides Up on Hover) */}
-        <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 md:p-8 flex items-baseline justify-between pointer-events-none z-10 overflow-hidden">
+        {/* Bottom Project Details (Visible on mobile, slides up on hover on desktop) */}
+        <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 md:p-8 flex items-end justify-between gap-3 pointer-events-none z-10 overflow-hidden">
           {/* Left: Project Title with Expanding Underline */}
-          <div className="flex flex-col items-start transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] translate-y-8 group-hover:translate-y-0">
-            <h3 className="font-sans text-[17px] sm:text-[18px] md:text-[19px] font-medium tracking-[0.15px] text-white">
+          <div className="flex flex-col items-start min-w-0 transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] translate-y-0 md:translate-y-8 md:group-hover:translate-y-0">
+            <h3 className="font-sans text-[15px] sm:text-[18px] md:text-[19px] font-medium tracking-[0.15px] text-white leading-snug">
               {project.title}
             </h3>
-            <div className="w-0 group-hover:w-full h-[1.5px] bg-white transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] delay-75 mt-0.5" />
+            <div className="w-0 md:group-hover:w-full h-[1.5px] bg-white transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] delay-75 mt-0.5" />
           </div>
 
           {/* Right: Location / Country */}
-          <div className="transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] translate-y-8 group-hover:translate-y-0 text-right">
-            <span className="font-sans text-[15px] sm:text-[16px] md:text-[17px] font-normal text-white/90">
+          <div className="shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] translate-y-0 md:translate-y-8 md:group-hover:translate-y-0 text-right">
+            <span className="font-sans text-[13px] sm:text-[15px] md:text-[17px] font-normal text-white/90">
               {project.location}
             </span>
           </div>
