@@ -246,6 +246,7 @@
 - Completed 3-pass multi-agent audit, verification, and remediation across the entire codebase:
   - Pass 1 fixed Sanity image guards (`sanity.ts`, `useProjects.ts`), absolute OG URLs (`index.html`), routing/Lenis/scroll-lock (`App.tsx`, `PageTransitionContext.tsx`, `IntroContext.tsx`, `HomePage.tsx`, `ScrollToTop.tsx`, `Navbar.tsx`, `Preloader.tsx`), `ProjectDetailPage.tsx`, `ContactsPage.tsx`, `ServicesSection.tsx` (active-card click lock, scoped keyboard, offscreen rAF, mouse-only hover), `WhyUsSection.tsx` (mobile `100dvh`, semantic `<button>`s, resize listener), `FAQSection.tsx` (focus-visible, ARIA, `duration-300`), `CustomCursor.tsx` (stale `isVisible` ref, touch/hybrid & blur handling), `FloatingActionDock.tsx` (`Escape`/outside-click, `safe-area-inset`, `44px` targets), `index.css` (`@media (hover: hover)`, `prefers-reduced-motion`), `vercel.json` (security + immutable asset cache headers), and removed unused `services.ts` + 4 unused npm packages + `New Microsoft Word Document.docx`.
   - Pass 2 & Pass 3 caught and fixed `ServicesSection.tsx` reduced-motion division-by-zero (`duration <= 0`), `index.html` `overflow-x-clip` on `<body>`, `IntroContext` `replayCount` for `?intro=1` from `/`, and `Footer.tsx` Cmd/Ctrl+Click + safe `sessionStorage`.
+  - Purged 38 unreferenced media/template files (`97.20 MB`) from `public/`.
 - Verified `npm run build` (`tsc -b && vite build`) passes cleanly in 1.87s.
 
 ## Current Blockers & Notes
