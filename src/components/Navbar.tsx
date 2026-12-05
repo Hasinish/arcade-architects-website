@@ -35,11 +35,11 @@ const DhakaClock: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex items-center gap-1.5 sm:gap-2.5 text-[9.5px] sm:text-[11px] font-normal tracking-[0.06em] sm:tracking-[0.14em] uppercase tabular-nums select-none">
+    <div className="flex items-center gap-1.5 sm:gap-2.5 text-[9.5px] sm:text-[11px] font-semibold tracking-[0.06em] sm:tracking-[0.14em] uppercase tabular-nums select-none">
       <span>DHAKA</span>
-      <span className="hidden sm:inline opacity-90">{time.full}</span>
-      <span className="hidden xs:inline sm:hidden opacity-90">{time.compact}</span>
-      <span className="hidden md:inline opacity-65">GMT+6</span>
+      <span className="hidden sm:inline opacity-95">{time.full}</span>
+      <span className="hidden xs:inline sm:hidden opacity-95">{time.compact}</span>
+      <span className="hidden md:inline opacity-80">GMT+6</span>
     </div>
   );
 };
@@ -290,7 +290,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
                 }}
               />
             </div>
-            <span className="font-sans text-[10px] sm:text-xs md:text-[13px] font-medium tracking-[0.12em] sm:tracking-[0.16em] uppercase">
+            <span className="font-sans text-[10px] sm:text-xs md:text-[13px] font-semibold tracking-[0.12em] sm:tracking-[0.16em] uppercase">
               ARCADE ARCHITECTS
             </span>
           </Link>
@@ -305,18 +305,18 @@ export const Navbar: React.FC<NavbarProps> = () => {
             aria-label={drawerOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
             aria-expanded={drawerOpen}
           >
-            <span className="hidden sm:inline text-[11px] font-normal tracking-[0.14em] uppercase">
+            <span className="hidden sm:inline text-[11px] font-semibold tracking-[0.14em] uppercase">
               {drawerOpen ? 'CLOSE' : 'MENU'}
             </span>
             <div className="w-5 h-2 flex flex-col justify-between">
               <span
-                className={`w-5 h-[1.5px] block bg-current transition-transform duration-400 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                  drawerOpen ? 'rotate-45 translate-y-[3.25px]' : ''
+                className={`w-5 h-[2px] block bg-current transition-transform duration-400 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                  drawerOpen ? 'rotate-45 translate-y-[3px]' : ''
                 }`}
               />
               <span
-                className={`w-5 h-[1.5px] block bg-current transition-transform duration-400 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                  drawerOpen ? '-rotate-45 -translate-y-[3.25px]' : ''
+                className={`w-5 h-[2px] block bg-current transition-transform duration-400 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                  drawerOpen ? '-rotate-45 -translate-y-[3px]' : ''
                 }`}
               />
             </div>
