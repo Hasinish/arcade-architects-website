@@ -10,6 +10,7 @@ import { FloatingActionDock } from './components/FloatingActionDock';
 import { SmoothAutoscroll } from './components/SmoothAutoscroll';
 import { PageTransitionProvider } from './context/PageTransitionContext';
 import { IntroProvider } from './context/IntroContext';
+import { SoundProvider } from './context/SoundContext';
 import { HomePage } from './pages/HomePage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { ContactsPage } from './pages/ContactsPage';
@@ -46,7 +47,8 @@ export const App: React.FC = () => {
   return (
     <BrowserRouter>
       <IntroProvider>
-        <PageTransitionProvider>
+        <SoundProvider>
+          <PageTransitionProvider>
           {/* Route Change Scroll Reset */}
           <ScrollToTop />
 
@@ -84,7 +86,8 @@ export const App: React.FC = () => {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
-        </PageTransitionProvider>
+          </PageTransitionProvider>
+        </SoundProvider>
       </IntroProvider>
     </BrowserRouter>
   );

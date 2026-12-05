@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Calendar, Mail, MessageCircle, Plus, X } from 'lucide-react';
+import { Calendar, Mail, MessageCircle, Plus, Volume2, VolumeX, X } from 'lucide-react';
 import { useIntro } from '../context/IntroContext';
+import { useSound } from '../context/SoundContext';
 import { useCinematicNavigation } from '../context/PageTransitionContext';
 import { studioContactConfig } from '../config/contact';
 
@@ -8,6 +9,7 @@ export const FloatingActionDock: React.FC = () => {
   const [open, setOpen] = useState(false);
   const dockRef = useRef<HTMLDivElement>(null);
   const { shouldRunIntro, status } = useIntro();
+  const { isMuted, toggleMute } = useSound();
   const { navigateWithCurtain } = useCinematicNavigation();
 
   useEffect(() => {
@@ -92,16 +94,42 @@ export const FloatingActionDock: React.FC = () => {
         </div>
       )}
 
-      {/* Main Dock Toggle */}
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        aria-label={open ? 'Close quick actions' : 'Open quick actions'}
-        className={`w-11 h-11 rounded-full flex items-center justify-center active:scale-95 cursor-pointer ${glassPill}`}
-      >
-        {open ? <X className="w-4 h-4 text-white" /> : <Plus className="w-4 h-4 text-white" />}
-      </button>
+      {/* Bottom Dock Row: Mute/Unmute Sound + Main + Toggle */}
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={toggleMute}
+          aria-pressed={isMuted}
+          aria-label={isMuted ? 'Unmute sound and ambient music' : 'Mute sound and ambient music'}
+          className={`h-11 px-3.5 rounded-full flex items-center gap-2 active:scale-95 cursor-pointer ${glassPill}`}
+        >
+          {isMuted ? (
+            <>
+              <VolumeX className="w-4 h-4 text-white/65" />
+              <span className="text-[10px] uppercase tracking-[1.4px] font-medium text-white/65">
+                Muted
+              </span>
+            </>
+          ) : (
+            <>
+              <Volume2 className="w-4 h-4 text-white" />
+              <span className="text-[10px] uppercase tracking-[1.4px] font-medium text-white">
+                Sound
+              </span>
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-expanded={open}
+          aria-label={open ? 'Close quick actions' : 'Open quick actions'}
+          className={`w-11 h-11 rounded-full flex items-center justify-center active:scale-95 cursor-pointer ${glassPill}`}
+        >
+          {open ? <X className="w-4 h-4 text-white" /> : <Plus className="w-4 h-4 text-white" />}
+        </button>
+      </div>
     </div>
   );
 };

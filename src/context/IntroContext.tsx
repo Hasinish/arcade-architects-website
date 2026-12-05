@@ -233,7 +233,11 @@ export const IntroProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const video = heroStageRef.current?.video;
     if (!video) return;
     if (video.paused) {
-      video.play().catch(() => {});
+      video.play().catch(() => {
+        // If browser blocks unmuted autoplay before gesture, play muted until first interaction
+        video.muted = true;
+        video.play().catch(() => {});
+      });
     }
   }, []);
 

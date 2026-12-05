@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { useIntro } from '../context/IntroContext';
+import { useSound } from '../context/SoundContext';
 import { EASE, gsap, setupGsap, SplitText, useGSAP } from '../lib/gsap';
 
 interface HeroProps {
@@ -15,6 +16,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
   const scrimRef = useRef<HTMLDivElement>(null);
   const introLogoRef = useRef<HTMLDivElement>(null);
   const { register, status, shouldRunIntro, replayCount, registerHeroStage } = useIntro();
+  const { isMuted } = useSound();
+  const isMutedRef = useRef(isMuted);
+  isMutedRef.current = isMuted;
   const isIntroActive = shouldRunIntro && status !== 'done';
 
   // Register hero media stage before paint so Preloader can animate it directly
@@ -50,15 +54,41 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
       gsap.set([mediaRef.current, video, scrimRef.current].filter(Boolean), {
         clearProps: 'clipPath,transform,opacity,visibility',
       });
+      video.muted = isMuted;
+      video.volume = 0.7;
       if (reducedMotion) {
         video.pause();
       } else if (video.paused) {
         video.play().catch(() => {
-          // autoplay fallback handled by muted+playsInline
+          video.muted = true;
+          video.play().catch(() => {});
         });
       }
     }
-  }, [shouldRunIntro, status]);
+  }, [shouldRunIntro, status, isMuted]);
+
+  // Sync mute state & unmute on first user gesture if browser blocked unmuted autoplay
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = isMuted;
+
+    if (isMuted) return;
+    const unmuteOnGesture = () => {
+      if (videoRef.current && !isMutedRef.current) {
+        videoRef.current.muted = false;
+        videoRef.current.volume = 0.7;
+      }
+      window.removeEventListener('pointerdown', unmuteOnGesture);
+      window.removeEventListener('keydown', unmuteOnGesture);
+    };
+    window.addEventListener('pointerdown', unmuteOnGesture, { passive: true });
+    window.addEventListener('keydown', unmuteOnGesture, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', unmuteOnGesture);
+      window.removeEventListener('keydown', unmuteOnGesture);
+    };
+  }, [isMuted]);
 
   useGSAP(
     () => {
@@ -202,7 +232,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenInquiry }) => {
             poster="/assets/hero-poster.jpg"
             autoPlay={!shouldRunIntro && !window.matchMedia('(prefers-reduced-motion: reduce)').matches}
             loop
-            muted
+            muted={isMuted}
             playsInline
             preload="auto"
             className="w-full h-full object-cover"
